@@ -1,0 +1,80 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/presentation/auth_controller.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/shell/presentation/app_shell.dart';
+import '../../features/shell/presentation/placeholder_screen.dart';
+import '../../features/vehicles/presentation/vehicle_list_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+
+  final router = GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final String target;
+      if (auth.isLoading) {
+        target = '/splash';
+      } else if (auth.value == null) {
+        target = '/login';
+      } else {
+        // Sudah login: keluar dari splash atau login, selain itu biarkan
+        const publicPaths = ['/splash', '/login'];
+        return publicPaths.contains(state.matchedLocation) ? '/vehicles' : null;
+      }
+      return state.matchedLocation == target ? null : target;
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/home',
+              builder: (_, _) => const PlaceholderScreen(title: 'Beranda'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/map',
+              builder: (_, _) => const PlaceholderScreen(title: 'Peta'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/vehicles',
+              builder: (_, _) => const VehicleListScreen(),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/alerts',
+              builder: (_, _) => const PlaceholderScreen(title: 'Notifikasi'),
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/profile',
+              builder: (_, _) => const ProfileScreen(),
+            ),
+          ]),
+        ],
+      ),
+    ],
+  );
+
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});

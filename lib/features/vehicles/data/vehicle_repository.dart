@@ -1,0 +1,57 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/data/api_providers.dart';
+import '../domain/vehicle.dart';
+
+class VehiclePage {
+  const VehiclePage({
+    required this.vehicles,
+    required this.page,
+    required this.totalPages,
+    required this.total,
+  });
+
+  final List<Vehicle> vehicles;
+  final int page;
+  final int totalPages;
+  final int total;
+}
+
+class VehicleRepository {
+  const VehicleRepository(this._dio);
+
+  final Dio _dio;
+
+  Future<VehiclePage> fetch({
+    VehicleStatus? status,
+    String search = '',
+    int page = 1,
+  }) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/vehicles',
+      queryParameters: {
+        'page': page,
+        'limit': 20,
+        if (status != null) 'status': status.name,
+        if (search.isNotEmpty) 'search': search,
+      },
+    );
+
+    final data = response.data!['data'] as Map<String, dynamic>;
+    final pagination = data['pagination'] as Map<String, dynamic>;
+
+    return VehiclePage(
+      vehicles: (data['vehicles'] as List)
+          .map((item) => Vehicle.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      page: pagination['page'] as int,
+      totalPages: pagination['total_pages'] as int,
+      total: pagination['total'] as int,
+    );
+  }
+}
+
+final vehicleRepositoryProvider = Provider<VehicleRepository>(
+  (ref) => VehicleRepository(ref.watch(authDioProvider)),
+);
