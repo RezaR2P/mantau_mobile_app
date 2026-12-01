@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../domain/vehicle.dart';
 import 'status_pill.dart';
+import 'vehicle_type_icon.dart';
 
 String timeAgo(DateTime time, {DateTime? now}) {
   final difference = (now ?? DateTime.now()).difference(time);
@@ -18,14 +18,6 @@ class VehicleCard extends StatelessWidget {
   const VehicleCard({super.key, required this.vehicle});
 
   final Vehicle vehicle;
-
-  IconData get _icon => switch (vehicle.type) {
-        VehicleType.car => LucideIcons.car,
-        VehicleType.motorcycle => LucideIcons.bike,
-        VehicleType.truck => LucideIcons.truck,
-        VehicleType.bus => LucideIcons.bus,
-        VehicleType.other => LucideIcons.carFront,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +51,7 @@ class VehicleCard extends StatelessWidget {
               color: AppColors.brand50,
               borderRadius: BorderRadius.circular(AppRadius.control),
             ),
-            child: Icon(_icon, color: AppColors.brand500),
+            child: Icon(vehicle.type.icon, color: AppColors.brand500),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
