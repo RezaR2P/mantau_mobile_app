@@ -23,6 +23,11 @@ class VehicleRepository {
 
   final Dio _dio;
 
+  Future<Vehicle> fetchById(String id) async {
+    final response = await _dio.get<Map<String, dynamic>>('/vehicles/$id');
+    return Vehicle.fromJson(response.data!['data'] as Map<String, dynamic>);
+  }
+
   Future<VehiclePage> fetch({
     VehicleStatus? status,
     String search = '',

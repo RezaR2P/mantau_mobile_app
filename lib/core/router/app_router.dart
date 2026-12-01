@@ -9,6 +9,7 @@ import '../../features/map/presentation/map_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/shell/presentation/placeholder_screen.dart';
+import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
 import '../../features/vehicles/presentation/vehicle_list_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -35,6 +36,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      // Di luar shell agar tampil penuh tanpa navigasi bawah
+      GoRoute(
+        path: '/vehicle/:id',
+        builder: (_, state) =>
+            VehicleDetailScreen(vehicleId: state.pathParameters['id']!),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

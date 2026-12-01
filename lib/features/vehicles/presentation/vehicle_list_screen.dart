@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -131,7 +132,11 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         if (index < data.vehicles.length) {
-          return VehicleCard(vehicle: data.vehicles[index]);
+          final vehicle = data.vehicles[index];
+          return VehicleCard(
+            vehicle: vehicle,
+            onTap: () => context.push('/vehicle/${vehicle.id}'),
+          );
         }
         if (!data.hasMore) {
           return Center(child: Text('${data.total} kendaraan'));

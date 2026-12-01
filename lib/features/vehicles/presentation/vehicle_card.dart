@@ -15,9 +15,10 @@ String timeAgo(DateTime time, {DateTime? now}) {
 }
 
 class VehicleCard extends StatelessWidget {
-  const VehicleCard({super.key, required this.vehicle});
+  const VehicleCard({super.key, required this.vehicle, this.onTap});
 
   final Vehicle vehicle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class VehicleCard extends StatelessWidget {
         ? null
         : location?.speedKmh;
 
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -92,6 +93,12 @@ class VehicleCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (onTap == null) return card;
+    return Semantics(
+      button: true,
+      child: GestureDetector(onTap: onTap, child: card),
     );
   }
 }
