@@ -27,12 +27,13 @@ class VehicleRepository {
     VehicleStatus? status,
     String search = '',
     int page = 1,
+    int limit = 20,
   }) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/vehicles',
       queryParameters: {
         'page': page,
-        'limit': 20,
+        'limit': limit,
         if (status != null) 'status': status.name,
         if (search.isNotEmpty) 'search': search,
       },
