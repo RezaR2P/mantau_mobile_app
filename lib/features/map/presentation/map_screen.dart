@@ -47,8 +47,12 @@ class _MapScreenState extends ConsumerState<MapScreen> {
 
   /// Polling hanya berjalan saat tab Peta terlihat dan aplikasi aktif
   void _poll() {
-    final path =
-        GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
+    // Halaman paling atas, termasuk yang dibuka dengan push
+    final path = GoRouter.of(context)
+        .routerDelegate
+        .currentConfiguration
+        .last
+        .matchedLocation;
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (path != '/map' ||
         (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
@@ -230,7 +234,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               ),
               if (selected != null) ...[
                 const SizedBox(height: AppSpacing.sm),
-                VehicleCard(vehicle: selected),
+                VehicleCard(
+                  vehicle: selected,
+                  onTap: () => context.push('/vehicle/${selected.id}'),
+                ),
               ],
             ],
           ),
