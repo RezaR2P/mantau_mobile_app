@@ -58,7 +58,16 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
     final list = ref.watch(vehicleListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kendaraan')),
+      appBar: AppBar(
+        title: const Text('Kendaraan'),
+        actions: [
+          IconButton(
+            tooltip: 'Tambah kendaraan',
+            icon: const Icon(LucideIcons.plus),
+            onPressed: () => context.push('/add-vehicle'),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
