@@ -7,11 +7,13 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/geofence/presentation/geofence_form_screen.dart';
+import '../../features/geofence/presentation/geofence_list_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
-import '../../features/shell/presentation/placeholder_screen.dart';
 import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
 import '../../features/vehicles/presentation/vehicle_list_screen.dart';
 
@@ -57,6 +59,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/geofences',
+        builder: (_, _) => const GeofenceListScreen(),
+        routes: [
+          // 'new' harus sebelum ':id' agar tidak dianggap sebagai id
+          GoRoute(path: 'new', builder: (_, _) => const GeofenceFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) =>
+                GeofenceFormScreen(geofenceId: state.pathParameters['id']),
+          ),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
@@ -81,7 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/alerts',
-              builder: (_, _) => const PlaceholderScreen(title: 'Notifikasi'),
+              builder: (_, _) => const NotificationsScreen(),
             ),
           ]),
           StatefulShellBranch(routes: [

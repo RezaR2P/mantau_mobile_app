@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -21,6 +23,15 @@ class ProfileScreen extends ConsumerWidget {
             Text(user?.name ?? '',
                 style: Theme.of(context).textTheme.titleLarge),
             Text(user?.email ?? ''),
+            const SizedBox(height: AppSpacing.lg),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(LucideIcons.mapPin),
+              title: const Text('Geofence'),
+              subtitle: const Text('Area dan notifikasi masuk atau keluar'),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => context.push('/geofences'),
+            ),
             const Spacer(),
             OutlinedButton(
               onPressed: () =>
