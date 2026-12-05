@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -159,6 +160,12 @@ class _Content extends StatelessWidget {
                 '${location.longitude.toStringAsFixed(5)}',
           ),
         ],
+        const SizedBox(height: AppSpacing.md),
+        OutlinedButton.icon(
+          onPressed: () => context.push('/vehicle/${vehicle.id}/history'),
+          icon: const Icon(LucideIcons.history),
+          label: const Text('Riwayat perjalanan'),
+        ),
       ],
     );
   }
