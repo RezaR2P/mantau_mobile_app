@@ -16,20 +16,29 @@ class AuthRepository {
 
   Future<User?> restore() async => (await _storage.read())?.user;
 
-  Future<User> login(String email, String password) async {
-    try {
-      final response = await _dio.post<Map<String, dynamic>>(
+  Future<User> login(String email, String password) => _authenticate(
         '/auth/login',
-        data: {'email': email, 'password': password},
+        {'email': email, 'password': password},
       );
+
+  Future<User> register(String name, String email, String password) =>
+      _authenticate(
+        '/auth/register',
+        {'name': name, 'email': email, 'password': password},
+      );
+
+  /// Login dan register membalas dengan bentuk yang sama: user dan token
+  Future<User> _authenticate(String path, Map<String, String> body) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(path, data: body);
       final session =
           Session.fromApi(response.data!['data'] as Map<String, dynamic>);
       await _storage.save(session);
       return session.user;
     } on DioException catch (e) {
-      final body = e.response?.data;
-      if (body is Map && body['message'] is String) {
-        throw AuthFailure(body['message'] as String);
+      final data = e.response?.data;
+      if (data is Map && data['message'] is String) {
+        throw AuthFailure(data['message'] as String);
       }
       throw const AuthFailure(
           'Tidak dapat terhubung ke server. Periksa koneksi Anda.');

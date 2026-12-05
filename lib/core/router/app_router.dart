@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
@@ -29,14 +30,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         target = '/login';
       } else {
         // Sudah login: keluar dari splash atau login, selain itu biarkan
-        const publicPaths = ['/splash', '/login'];
-        return publicPaths.contains(state.matchedLocation) ? '/vehicles' : null;
+        const publicPaths = ['/splash', '/login', '/register'];
+        return publicPaths.contains(state.matchedLocation) ? '/home' : null;
+      }
+      // Belum login: halaman daftar boleh dibuka selain halaman masuk
+      if (target == '/login' && state.matchedLocation == '/register') {
+        return null;
       }
       return state.matchedLocation == target ? null : target;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       // Di luar shell agar tampil penuh tanpa navigasi bawah
       GoRoute(
         path: '/vehicle/:id',

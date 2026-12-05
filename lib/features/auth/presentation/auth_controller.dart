@@ -27,6 +27,12 @@ class AuthController extends AsyncNotifier<User?> {
     state = AsyncData(user);
   }
 
+  Future<void> register(String name, String email, String password) async {
+    final user =
+        await ref.read(authRepositoryProvider).register(name, email, password);
+    state = AsyncData(user);
+  }
+
   Future<void> logout() async {
     try {
       await ref.read(authRepositoryProvider).logout();
