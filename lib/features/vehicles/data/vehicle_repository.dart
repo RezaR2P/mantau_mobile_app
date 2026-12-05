@@ -18,10 +18,38 @@ class VehiclePage {
   final int total;
 }
 
+class VehicleFailure implements Exception {
+  const VehicleFailure(this.message);
+
+  final String message;
+}
+
 class VehicleRepository {
   const VehicleRepository(this._dio);
 
   final Dio _dio;
+
+  Future<Vehicle> create({
+    required String name,
+    required String plateNumber,
+    required VehicleType type,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>('/vehicles', data: {
+        'name': name,
+        'plate_number': plateNumber,
+        'type': type.name,
+      });
+      return Vehicle.fromJson(response.data!['data'] as Map<String, dynamic>);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] is String) {
+        throw VehicleFailure(data['message'] as String);
+      }
+      throw const VehicleFailure(
+          'Tidak dapat terhubung ke server. Periksa koneksi Anda.');
+    }
+  }
 
   Future<Vehicle> fetchById(String id) async {
     final response = await _dio.get<Map<String, dynamic>>('/vehicles/$id');

@@ -32,6 +32,14 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () => context.push('/geofences'),
             ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(LucideIcons.radio),
+              title: const Text('Perangkat'),
+              subtitle: const Text('Pasang atau pindahkan perangkat pelacak'),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => context.push('/devices'),
+            ),
             const Spacer(),
             OutlinedButton(
               onPressed: () =>

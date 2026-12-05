@@ -7,6 +7,8 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/devices/presentation/device_form_screen.dart';
+import '../../features/devices/presentation/device_list_screen.dart';
 import '../../features/geofence/presentation/geofence_form_screen.dart';
 import '../../features/geofence/presentation/geofence_list_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
@@ -15,6 +17,7 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
 import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
+import '../../features/vehicles/presentation/vehicle_form_screen.dart';
 import '../../features/vehicles/presentation/vehicle_list_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -70,6 +73,15 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) =>
                 GeofenceFormScreen(geofenceId: state.pathParameters['id']),
           ),
+        ],
+      ),
+      // Tidak memakai /vehicles/new agar tidak bertabrakan dengan tab Kendaraan
+      GoRoute(path: '/add-vehicle', builder: (_, _) => const VehicleFormScreen()),
+      GoRoute(
+        path: '/devices',
+        builder: (_, _) => const DeviceListScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const DeviceFormScreen()),
         ],
       ),
       StatefulShellRoute.indexedStack(

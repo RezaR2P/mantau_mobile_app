@@ -55,6 +55,7 @@ class Vehicle {
     required this.type,
     required this.status,
     this.location,
+    this.deviceId,
   });
 
   final String id;
@@ -63,6 +64,9 @@ class Vehicle {
   final VehicleType type;
   final VehicleStatus status;
   final VehicleLocation? location;
+
+  /// Kosong jika kendaraan belum memiliki perangkat
+  final String? deviceId;
 
   factory Vehicle.fromJson(Map<String, dynamic> json) {
     final location = json['location'] as Map<String, dynamic>?;
@@ -73,6 +77,7 @@ class Vehicle {
       type: VehicleType.values.byName(json['type'] as String),
       status: VehicleStatus.values.byName(json['status'] as String),
       location: location == null ? null : VehicleLocation.fromJson(location),
+      deviceId: json['device_id'] as String?,
     );
   }
 }

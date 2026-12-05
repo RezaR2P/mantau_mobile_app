@@ -9,31 +9,12 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/labeled_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
-import '../../vehicles/data/vehicle_repository.dart';
-import '../../vehicles/domain/vehicle.dart';
+import '../../vehicles/presentation/all_vehicles_provider.dart';
 import '../data/geofence_repository.dart';
 import '../domain/geofence.dart';
 import 'geofence_list_screen.dart';
 
 const _jakarta = LatLng(-6.2088, 106.8456);
-
-/// Semua kendaraan, untuk dipilih sebagai peserta geofence
-final _allVehiclesProvider = FutureProvider.autoDispose<List<Vehicle>>(
-  (ref) async {
-    final repository = ref.watch(vehicleRepositoryProvider);
-    final vehicles = <Vehicle>[];
-    var page = 1;
-    var totalPages = 1;
-    while (page <= totalPages) {
-      final result = await repository.fetch(page: page, limit: 100);
-      vehicles.addAll(result.vehicles);
-      totalPages = result.totalPages;
-      page++;
-    }
-    return vehicles;
-  },
-  retry: (_, _) => null,
-);
 
 /// [geofenceId] kosong berarti membuat geofence baru
 class GeofenceFormScreen extends ConsumerWidget {
@@ -216,7 +197,7 @@ class _GeofenceFormState extends ConsumerState<_GeofenceForm> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final vehicles = ref.watch(_allVehiclesProvider);
+    final vehicles = ref.watch(allVehiclesProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -321,7 +302,7 @@ class _GeofenceFormState extends ConsumerState<_GeofenceForm> {
                   children: [
                     const Text('Gagal memuat kendaraan'),
                     TextButton(
-                      onPressed: () => ref.invalidate(_allVehiclesProvider),
+                      onPressed: () => ref.invalidate(allVehiclesProvider),
                       child: const Text('Coba lagi'),
                     ),
                   ],
