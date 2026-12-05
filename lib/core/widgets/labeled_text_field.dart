@@ -15,6 +15,7 @@ class LabeledTextField extends StatelessWidget {
     this.validator,
     this.suffixIcon,
     this.onSubmitted,
+    this.onChanged,
   });
 
   final String label;
@@ -27,6 +28,7 @@ class LabeledTextField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final Widget? suffixIcon;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,7 @@ class LabeledTextField extends StatelessWidget {
           textInputAction: textInputAction,
           validator: validator,
           onFieldSubmitted: onSubmitted,
+          onChanged: onChanged,
           autocorrect: false,
           decoration: InputDecoration(hintText: hint, suffixIcon: suffixIcon),
         ),
