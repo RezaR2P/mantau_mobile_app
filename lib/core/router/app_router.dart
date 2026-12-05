@@ -7,6 +7,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/history/presentation/history_screen.dart';
 import '../../features/map/presentation/map_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/shell/presentation/app_shell.dart';
@@ -48,6 +49,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/vehicle/:id',
         builder: (_, state) =>
             VehicleDetailScreen(vehicleId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'history',
+            builder: (_, state) =>
+                HistoryScreen(vehicleId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
