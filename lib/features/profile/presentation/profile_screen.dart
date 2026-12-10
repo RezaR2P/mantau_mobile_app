@@ -20,8 +20,10 @@ class ProfileScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(user?.name ?? '',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              user?.name ?? '',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             Text(user?.email ?? ''),
             const SizedBox(height: AppSpacing.lg),
             ListTile(
@@ -39,6 +41,10 @@ class ProfileScreen extends ConsumerWidget {
               subtitle: const Text('Pasang atau pindahkan perangkat pelacak'),
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () => context.push('/devices'),
+            ),
+            TextButton(
+              onPressed: () => context.push('/design'),
+              child: const Text('Galeri desain'),
             ),
             const Spacer(),
             OutlinedButton(

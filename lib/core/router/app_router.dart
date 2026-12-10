@@ -7,6 +7,7 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/design/presentation/design_preview_screen.dart';
 import '../../features/devices/presentation/device_form_screen.dart';
 import '../../features/devices/presentation/device_list_screen.dart';
 import '../../features/geofence/presentation/geofence_form_screen.dart';
@@ -49,6 +50,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      if (kDebugMode)
+        GoRoute(
+          path: '/design',
+          builder: (_, _) => const DesignPreviewScreen(),
+        ),
       // Di luar shell agar tampil penuh tanpa navigasi bawah
       GoRoute(
         path: '/vehicle/:id',
@@ -76,7 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       // Tidak memakai /vehicles/new agar tidak bertabrakan dengan tab Kendaraan
-      GoRoute(path: '/add-vehicle', builder: (_, _) => const VehicleFormScreen()),
+      GoRoute(
+        path: '/add-vehicle',
+        builder: (_, _) => const VehicleFormScreen(),
+      ),
       GoRoute(
         path: '/devices',
         builder: (_, _) => const DeviceListScreen(),
@@ -87,36 +96,47 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/home',
-              builder: (_, _) => const DashboardScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/map',
-              builder: (_, _) => const MapScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/vehicles',
-              builder: (_, _) => const VehicleListScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/alerts',
-              builder: (_, _) => const NotificationsScreen(),
-            ),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(
-              path: '/profile',
-              builder: (_, _) => const ProfileScreen(),
-            ),
-          ]),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/home',
+                builder: (_, _) => const DashboardScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/map', builder: (_, _) => const MapScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vehicles',
+                builder: (_, _) => const VehicleListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/alerts',
+                builder: (_, _) => const NotificationsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (_, _) => const ProfileScreen(),
+              ),
+              GoRoute(
+                path: '/design',
+                builder: (context, state) => const DesignPreviewScreen(),
+              ),
+            ],
+          ),
         ],
       ),
     ],

@@ -1,23 +1,53 @@
 import 'package:flutter/material.dart';
 
-/// Token warna sesuai docs/design-system.md
+/// Token warna sesuai docs/design-system.md (arah "Instrumen").
+/// Jangan menulis nilai warna langsung di widget.
 abstract final class AppColors {
-  static const brand700 = Color(0xFF0D47A1);
-  static const brand600 = Color(0xFF1557B0);
-  static const brand500 = Color(0xFF1A6FE0);
-  static const brand400 = Color(0xFF42A5F5);
-  static const brand50 = Color(0xFFEAF2FD);
+  // Netral
+  static const paper = Color(0xFFF4F6F9);
+  static const panel = Color(0xFFFFFFFF);
+  static const line = Color(0xFFE1E6ED);
+  static const lineStrong = Color(0xFFC5CDD9);
+  static const ink = Color(0xFF0C1B31);
+  static const ink2 = Color(0xFF34435A);
+  static const ink3 = Color(0xFF66758A);
 
-  static const canvas = Color(0xFFF8FAFC);
-  static const surface = Color(0xFFFFFFFF);
-  static const textHeading = Color(0xFF0F172A);
-  static const textBody = Color(0xFF334155);
-  static const textMuted = Color(0xFF64748B);
-  static const borderSoft = Color(0xFFE2E8F0);
-  static const borderStrong = Color(0xFFCBD5E1);
+  // Aksen (biru dari logo), satu-satunya warna merek di antarmuka
+  static const accent = Color(0xFF1E66CC);
+  static const accentPressed = Color(0xFF1853A8);
+  static const accentSoft = Color(0xFFE3EEFB);
+  static const onAccent = Color(0xFFFFFFFF);
 
-  static const statusMoving = Color(0xFF10B981);
-  static const statusIdle = Color(0xFFF59E0B);
-  static const statusOffline = Color(0xFF94A3B8);
-  static const statusAlert = Color(0xFFEF4444);
+  // Status (hanya untuk makna status)
+  static const moving = Color(0xFF1E8E5A);
+  static const idle = Color(0xFFB7791F);
+  static const offline = Color(0xFF8793A3);
+  static const alert = Color(0xFFC8372D);
+
+  /// Warna status dari nilai API: active, idle, offline, alert.
+  static Color forStatus(String status) => switch (status) {
+        'active' => moving,
+        'idle' => idle,
+        'alert' => alert,
+        _ => offline,
+      };
+
+  // ---- Alias lama: supaya layar yang belum di-restyle tetap terkompilasi.
+  // Hapus setelah semua layar memakai token baru (Fase 5).
+  static const brand700 = accentPressed;
+  static const brand600 = accentPressed;
+  static const brand500 = accent;
+  static const brand400 = accent;
+  static const brand50 = accentSoft;
+  static const canvas = paper;
+  static const surface = panel;
+  static const textHeading = ink;
+  static const textBody = ink2;
+  static const textMuted = ink3;
+  static const borderSoft = line;
+  static const borderStrong = lineStrong;
+  static const statusMoving = moving;
+  static const statusIdle = idle;
+  static const statusOffline = offline;
+  static const statusAlert = alert;
 }

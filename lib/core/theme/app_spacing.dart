@@ -7,6 +7,15 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
+  /// Tombol, input, kontrol.
   static const control = 12.0;
+
+  /// Panel dan grup baris.
   static const card = 16.0;
+
+  /// Sudut atas sheet.
+  static const sheet = 22.0;
+
+  /// Penanda kecil (badge).
+  static const mark = 4.0;
 }
