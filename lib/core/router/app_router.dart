@@ -131,10 +131,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/profile',
                 builder: (_, _) => const ProfileScreen(),
               ),
-              GoRoute(
-                path: '/design',
-                builder: (context, state) => const DesignPreviewScreen(),
-              ),
             ],
           ),
         ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -42,10 +43,11 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(LucideIcons.chevronRight),
               onTap: () => context.push('/devices'),
             ),
-            TextButton(
-              onPressed: () => context.push('/design'),
-              child: const Text('Galeri desain'),
-            ),
+            if (kDebugMode)
+              TextButton(
+                onPressed: () => context.push('/design'),
+                child: const Text('Galeri desain'),
+              ),
             const Spacer(),
             OutlinedButton(
               onPressed: () =>
