@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../../core/widgets/app_bottom_nav.dart';
 import '../../notifications/presentation/notification_controller.dart';
 
 class AppShell extends ConsumerStatefulWidget {
@@ -22,7 +23,8 @@ class _AppShellState extends ConsumerState<AppShell> {
   @override
   void initState() {
     super.initState();
-    // Lencana notifikasi diperbarui berkala selama aplikasi aktif
+    // Lencana notifikasi diperbarui berkala selama aplikasi aktif.
+    // Diganti stream realtime di Fase 2.
     _timer = Timer.periodic(const Duration(seconds: 30), (_) {
       final lifecycle = WidgetsBinding.instance.lifecycleState;
       if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
@@ -44,29 +46,39 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) => shell.goBranch(
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: shell.currentIndex,
+        onTap: (index) => shell.goBranch(
           index,
           initialLocation: index == shell.currentIndex,
         ),
-        destinations: [
-          const NavigationDestination(
-              icon: Icon(LucideIcons.layoutDashboard), label: 'Beranda'),
-          const NavigationDestination(
-              icon: Icon(LucideIcons.map), label: 'Peta'),
-          const NavigationDestination(
-              icon: Icon(LucideIcons.car), label: 'Kendaraan'),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: unread > 0,
-              label: Text(unread > 99 ? '99+' : '$unread'),
-              child: const Icon(LucideIcons.bell),
-            ),
-            label: 'Notifikasi',
+        items: [
+          const AppNavItem(
+            label: 'Beranda',
+            icon: PhosphorIconsRegular.house,
+            activeIcon: PhosphorIconsFill.house,
           ),
-          const NavigationDestination(
-              icon: Icon(LucideIcons.user), label: 'Profil'),
+          const AppNavItem(
+            label: 'Peta',
+            icon: PhosphorIconsRegular.mapTrifold,
+            activeIcon: PhosphorIconsFill.mapTrifold,
+          ),
+          const AppNavItem(
+            label: 'Kendaraan',
+            icon: PhosphorIconsRegular.car,
+            activeIcon: PhosphorIconsFill.car,
+          ),
+          AppNavItem(
+            label: 'Notifikasi',
+            icon: PhosphorIconsRegular.bell,
+            activeIcon: PhosphorIconsFill.bell,
+            badge: unread,
+          ),
+          const AppNavItem(
+            label: 'Profil',
+            icon: PhosphorIconsRegular.user,
+            activeIcon: PhosphorIconsFill.user,
+          ),
         ],
       ),
     );
