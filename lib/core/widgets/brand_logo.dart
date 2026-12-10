@@ -18,6 +18,7 @@ class BrandLogo extends StatelessWidget {
       width: width,
       fit: BoxFit.contain,
       semanticLabel: 'Mantau GPS Tracker',
+      errorBuilder: (_, _, _) => SizedBox(width: width),
     );
   }
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/labeled_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../domain/auth_failure.dart';
@@ -57,7 +58,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
 
     return AuthScaffold(
       child: Form(
@@ -65,8 +65,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Masuk', style: text.titleLarge),
-            Text('Akses dashboard kendaraan Anda', style: text.bodyMedium),
+            Text('Masuk', style: AppText.title),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('Akses dashboard kendaraan Anda', style: AppText.body),
+            ),
             const SizedBox(height: AppSpacing.lg),
             LabeledTextField(
               label: 'Email',
@@ -93,7 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ? 'Tampilkan password'
                     : 'Sembunyikan password',
                 icon: Icon(
-                    _hidePassword ? LucideIcons.eye : LucideIcons.eyeOff),
+                    _hidePassword ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash),
                 onPressed: () =>
                     setState(() => _hidePassword = !_hidePassword),
               ),
@@ -103,7 +106,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 _error!,
                 style:
-                    text.bodyMedium?.copyWith(color: AppColors.statusAlert),
+                    AppText.body.copyWith(color: AppColors.alert),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),

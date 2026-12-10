@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/group_panel.dart';
 import '../domain/vehicle.dart';
 import 'vehicle_card.dart';
 import 'vehicle_list_controller.dart';
@@ -63,7 +65,7 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
         actions: [
           IconButton(
             tooltip: 'Tambah kendaraan',
-            icon: const Icon(LucideIcons.plus),
+            icon: const Icon(PhosphorIconsRegular.plus),
             onPressed: () => context.push('/add-vehicle'),
           ),
         ],
@@ -79,7 +81,7 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
               textInputAction: TextInputAction.search,
               decoration: const InputDecoration(
                 hintText: 'Cari nama atau plat',
-                prefixIcon: Icon(LucideIcons.search),
+                prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass),
                 counterText: '',
               ),
             ),
@@ -134,34 +136,37 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
       return const _Message(text: 'Tidak ada kendaraan yang sesuai');
     }
 
-    return ListView.separated(
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: data.vehicles.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (context, index) {
-        if (index < data.vehicles.length) {
-          final vehicle = data.vehicles[index];
-          return VehicleCard(
-            vehicle: vehicle,
-            onTap: () => context.push('/vehicle/${vehicle.id}'),
-          );
-        }
-        if (!data.hasMore) {
-          return Center(child: Text('${data.total} kendaraan'));
-        }
-        if (data.isLoadingMore) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return OutlinedButton(
-          onPressed: () => ref.read(vehicleListProvider.notifier).loadMore(),
-          child: Text(
-            data.loadMoreFailed
-                ? 'Gagal memuat, coba lagi'
-                : 'Muat lebih banyak',
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
+      children: [
+        // Satu panel untuk semua kendaraan, dipisah garis tipis
+        GroupPanel(
+          dividerIndent: 52,
+          children: [
+            for (final vehicle in data.vehicles)
+              VehicleRow(
+                vehicle: vehicle,
+                onTap: () => context.push('/vehicle/${vehicle.id}'),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (!data.hasMore)
+          Center(child: Text('${data.total} kendaraan', style: AppText.caption))
+        else if (data.isLoadingMore)
+          const Center(child: CircularProgressIndicator())
+        else
+          OutlinedButton(
+            onPressed: () => ref.read(vehicleListProvider.notifier).loadMore(),
+            child: Text(
+              data.loadMoreFailed
+                  ? 'Gagal memuat, coba lagi'
+                  : 'Muat lebih banyak',
+            ),
           ),
-        );
-      },
+      ],
     );
   }
 }
@@ -179,7 +184,7 @@ class _Message extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Text(text, textAlign: TextAlign.center),
+        Text(text, textAlign: TextAlign.center, style: AppText.body),
         if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
       ],
     );

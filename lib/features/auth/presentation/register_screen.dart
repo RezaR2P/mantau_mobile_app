@@ -3,10 +3,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/labeled_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../domain/auth_failure.dart';
@@ -85,7 +86,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
 
     return AuthScaffold(
       child: Form(
@@ -93,8 +93,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Daftar', style: text.titleLarge),
-            Text('Buat akun untuk mulai memantau', style: text.bodyMedium),
+            Text('Daftar', style: AppText.title),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('Buat akun untuk mulai memantau', style: AppText.body),
+            ),
             const SizedBox(height: AppSpacing.lg),
             LabeledTextField(
               label: 'Nama',
@@ -127,7 +130,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ? 'Tampilkan password'
                     : 'Sembunyikan password',
                 icon: Icon(
-                    _hidePassword ? LucideIcons.eye : LucideIcons.eyeOff),
+                    _hidePassword ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash),
                 onPressed: () =>
                     setState(() => _hidePassword = !_hidePassword),
               ),
@@ -147,7 +150,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               Text(
                 _error!,
                 style:
-                    text.bodyMedium?.copyWith(color: AppColors.statusAlert),
+                    AppText.body.copyWith(color: AppColors.alert),
               ),
             ],
             const SizedBox(height: AppSpacing.lg),
