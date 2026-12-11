@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -22,42 +20,14 @@ final vehicleDetailProvider =
   retry: (_, _) => null,
 );
 
-class VehicleDetailScreen extends ConsumerStatefulWidget {
+class VehicleDetailScreen extends ConsumerWidget {
   const VehicleDetailScreen({super.key, required this.vehicleId});
 
   final String vehicleId;
 
   @override
-  ConsumerState<VehicleDetailScreen> createState() =>
-      _VehicleDetailScreenState();
-}
-
-class _VehicleDetailScreenState extends ConsumerState<VehicleDetailScreen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  void _poll() {
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
-
-    final provider = vehicleDetailProvider(widget.vehicleId);
-    if (!ref.read(provider).isLoading) ref.invalidate(provider);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final provider = vehicleDetailProvider(widget.vehicleId);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = vehicleDetailProvider(vehicleId);
     final detail = ref.watch(provider);
     final vehicle = detail.value;
     final error = detail.error;

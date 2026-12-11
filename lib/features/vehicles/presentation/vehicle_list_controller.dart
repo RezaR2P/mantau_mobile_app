@@ -68,6 +68,64 @@ class VehicleListController extends AsyncNotifier<VehicleListState> {
     );
   }
 
+  /// Menerapkan perubahan satu kendaraan dari stream realtime.
+  /// Kendaraan yang belum termuat diabaikan; muncul saat daftar dimuat ulang.
+  void applyVehicle(Vehicle vehicle) {
+    final current = state.value;
+    if (current == null || current.isLoadingMore) return;
+
+    final index = current.vehicles.indexWhere((v) => v.id == vehicle.id);
+    if (index < 0) return;
+
+    final filter = ref.read(vehicleFilterProvider);
+    final vehicles = [...current.vehicles];
+    var total = current.total;
+
+    if (filter.status != null && vehicle.status != filter.status) {
+      // Status berubah sehingga tidak lagi cocok dengan filter
+      vehicles.removeAt(index);
+      total -= 1;
+    } else {
+      vehicles[index] = vehicle;
+    }
+
+    state = AsyncData(VehicleListState(
+      vehicles: vehicles,
+      page: current.page,
+      totalPages: current.totalPages,
+      total: total,
+      loadMoreFailed: current.loadMoreFailed,
+    ));
+  }
+
+  /// Memuat halaman pertama secara diam-diam, hanya jika belum memuat halaman lain
+  Future<void> refreshSilently() async {
+    final current = state.value;
+    if (state.isLoading ||
+        current == null ||
+        current.isLoadingMore ||
+        current.page > 1) {
+      return;
+    }
+
+    try {
+      final filter = ref.read(vehicleFilterProvider);
+      final result = await ref
+          .read(vehicleRepositoryProvider)
+          .fetch(status: filter.status, search: filter.search);
+      if (!ref.mounted || state.isLoading || state.value != current) return;
+
+      state = AsyncData(VehicleListState(
+        vehicles: result.vehicles,
+        page: result.page,
+        totalPages: result.totalPages,
+        total: result.total,
+      ));
+    } catch (e) {
+      debugPrint('Gagal memperbarui daftar kendaraan: $e');
+    }
+  }
+
   Future<void> loadMore() async {
     final current = state.value;
     if (state.isLoading ||

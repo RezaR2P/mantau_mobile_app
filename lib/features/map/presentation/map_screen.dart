@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -28,37 +27,13 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen> {
   final _map = MapController();
-  Timer? _timer;
   String? _selectedId;
   String _search = '';
 
   @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
-  }
-
-  @override
   void dispose() {
-    _timer?.cancel();
     _map.dispose();
     super.dispose();
-  }
-
-  /// Polling hanya berjalan saat tab Peta terlihat dan aplikasi aktif
-  void _poll() {
-    // Halaman paling atas, termasuk yang dibuka dengan push
-    final path = GoRouter.of(context)
-        .routerDelegate
-        .currentConfiguration
-        .last
-        .matchedLocation;
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (path != '/map' ||
-        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
-      return;
-    }
-    ref.read(liveMapProvider.notifier).poll();
   }
 
   void _select(Vehicle vehicle) {
@@ -80,7 +55,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Peta')),
+      appBar: AppBar(title: const Text('Peta'), actions: const [RealtimeBadge()]),
       body: ref.watch(liveMapProvider).when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => Center(

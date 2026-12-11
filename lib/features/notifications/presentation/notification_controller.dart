@@ -78,6 +78,15 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
     return NotificationListState.fromPage(page);
   }
 
+  /// Menambahkan notifikasi baru dari stream realtime di urutan teratas
+  void prepend(AppNotification item) {
+    final current = state.value;
+    if (current == null || current.isLoadingMore) return;
+    if (current.items.any((existing) => existing.id == item.id)) return;
+
+    state = AsyncData(current.copyWith(items: [item, ...current.items]));
+  }
+
   /// Memuat halaman pertama secara diam-diam, hanya jika belum memuat halaman lain
   Future<void> poll() async {
     final current = state.value;

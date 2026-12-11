@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../auth/presentation/auth_controller.dart';
@@ -16,46 +15,10 @@ final dashboardStatsProvider = FutureProvider.autoDispose<DashboardStats>(
   retry: (_, _) => null,
 );
 
-class DashboardScreen extends ConsumerStatefulWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
-  @override
-  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
-}
-
-class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 10), (_) => _poll());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  /// Memuat ulang hanya saat tab Beranda terlihat dan aplikasi aktif
-  void _poll() {
-    final path = GoRouter.of(context)
-        .routerDelegate
-        .currentConfiguration
-        .last
-        .matchedLocation;
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (path != '/home' ||
-        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
-      return;
-    }
-    if (!ref.read(dashboardStatsProvider).isLoading) {
-      ref.invalidate(dashboardStatsProvider);
-    }
-  }
-
-  Future<void> _refresh() async {
+  Future<void> _refresh(WidgetRef ref) async {
     try {
       ref.invalidate(dashboardStatsProvider);
       await ref.read(dashboardStatsProvider.future);
@@ -65,7 +28,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(dashboardStatsProvider);
     final data = stats.value;
     final name = ref.watch(authControllerProvider).value?.name;
@@ -91,8 +54,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Beranda')),
-      body: RefreshIndicator(onRefresh: _refresh, child: body),
+      appBar: AppBar(
+        title: const Text('Beranda'),
+        actions: const [RealtimeBadge()],
+      ),
+      body: RefreshIndicator(onRefresh: () => _refresh(ref), child: body),
     );
   }
 }

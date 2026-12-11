@@ -1,47 +1,22 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+import '../../../core/realtime/realtime_controller.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../notifications/presentation/notification_controller.dart';
 
-class AppShell extends ConsumerStatefulWidget {
+class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  ConsumerState<AppShell> createState() => _AppShellState();
-}
-
-class _AppShellState extends ConsumerState<AppShell> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    // Lencana notifikasi diperbarui berkala selama aplikasi aktif.
-    // Diganti stream realtime di Fase 2.
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      final lifecycle = WidgetsBinding.instance.lifecycleState;
-      if (lifecycle == null || lifecycle == AppLifecycleState.resumed) {
-        ref.invalidate(unreadCountProvider);
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final shell = widget.shell;
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Koneksi realtime hidup selama shell ini ada (pengguna sudah login)
+    // dan hanya saat aplikasi di layar depan.
+    ref.watch(realtimeProvider);
     final unread = ref.watch(unreadCountProvider).value ?? 0;
 
     return Scaffold(
