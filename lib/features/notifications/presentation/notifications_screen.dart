@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,36 +27,6 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 }
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 15), (_) => _poll());
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  /// Memuat ulang hanya saat tab Notifikasi terlihat dan aplikasi aktif
-  void _poll() {
-    final path = GoRouter.of(context)
-        .routerDelegate
-        .currentConfiguration
-        .last
-        .matchedLocation;
-    final lifecycle = WidgetsBinding.instance.lifecycleState;
-    if (path != '/alerts' ||
-        (lifecycle != null && lifecycle != AppLifecycleState.resumed)) {
-      return;
-    }
-    ref.read(notificationListProvider.notifier).poll();
-    ref.invalidate(unreadCountProvider);
-  }
-
   Future<void> _refresh() async {
     try {
       ref.invalidate(notificationListProvider);

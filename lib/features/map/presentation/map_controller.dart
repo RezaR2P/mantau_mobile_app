@@ -35,6 +35,21 @@ class LiveMapController extends AsyncNotifier<LiveVehicles> {
     return vehicles;
   }
 
+  /// Menerapkan posisi baru dari stream realtime tanpa memuat ulang
+  void applyVehicle(Vehicle vehicle) {
+    final current = state.value;
+    if (current == null) return;
+
+    final vehicles = [...current.vehicles];
+    final index = vehicles.indexWhere((v) => v.id == vehicle.id);
+    if (index < 0) {
+      vehicles.add(vehicle);
+    } else {
+      vehicles[index] = vehicle;
+    }
+    state = AsyncData(LiveVehicles(vehicles));
+  }
+
   Future<void> poll() async {
     if (_isPolling || state.isLoading) return;
     _isPolling = true;
