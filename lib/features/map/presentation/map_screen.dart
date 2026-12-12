@@ -8,6 +8,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../geofence/domain/geofence.dart';
+import '../../geofence/presentation/geofence_layers.dart';
+import '../../geofence/presentation/geofence_list_screen.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../../vehicles/presentation/vehicle_card.dart';
 import 'map_controller.dart';
@@ -29,6 +32,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   final _map = MapController();
   String? _selectedId;
   String _search = '';
+  bool _showZones = false;
 
   @override
   void dispose() {
@@ -86,6 +90,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             v.plateNumber.toLowerCase().contains(keyword))
         .toList();
     final selected = visible.where((v) => v.id == _selectedId).firstOrNull;
+    // Zona hanya dimuat saat tombol Zona dinyalakan
+    final zones = _showZones
+        ? ref.watch(geofenceListProvider).value ?? const <Geofence>[]
+        : const <Geofence>[];
 
     String? notice;
     if (live.isStale) {
@@ -118,6 +126,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName: 'me.ezaa.mantau',
             ),
+            ...geofenceLayers(zones),
             MarkerLayer(
               markers: [
                 // Kendaraan terpilih digambar terakhir agar berada di atas
@@ -196,6 +205,17 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              FloatingActionButton.small(
+                heroTag: 'show-zones',
+                tooltip: _showZones ? 'Sembunyikan zona' : 'Tampilkan zona geofence',
+                backgroundColor:
+                    _showZones ? AppColors.accent : AppColors.surface,
+                foregroundColor:
+                    _showZones ? AppColors.onAccent : AppColors.brand500,
+                onPressed: () => setState(() => _showZones = !_showZones),
+                child: const Icon(LucideIcons.mapPin),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               FloatingActionButton.small(
                 heroTag: 'show-all',
                 tooltip: 'Tampilkan semua kendaraan',

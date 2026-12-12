@@ -42,8 +42,11 @@ void main() {
     });
 
     expect(geofence.type, GeofenceType.exit);
+    expect(geofence.shape, GeofenceShape.circle);
+    expect(geofence.polygon, isEmpty);
     expect(geofence.toJson(), {
       'name': 'Kantor',
+      'shape': 'circle',
       'center': {'latitude': -6.2, 'longitude': 106.8},
       'radius_meters': 500,
       'type': 'exit',
