@@ -5,6 +5,13 @@ import '../../vehicles/domain/vehicle.dart';
 import '../../vehicles/presentation/status_pill.dart';
 import '../../vehicles/presentation/vehicle_type_icon.dart';
 
+/// Offline memakai abu-abu yang lebih gelap dari titik status di daftar,
+/// supaya penanda tetap jelas di atas peta tanpa menyilaukan.
+Color _markerColor(VehicleStatus status) =>
+    status == VehicleStatus.offline ? AppColors.ink3 : status.color;
+
+/// Penanda kendaraan di peta: lingkaran warna status dengan cincin putih,
+/// datar tanpa bayangan. Yang terpilih lebih besar dan bercincin aksen.
 class VehicleMarker extends StatelessWidget {
   const VehicleMarker({
     super.key,
@@ -19,6 +26,8 @@ class VehicleMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = isSelected ? 50.0 : 40.0;
+
     return Semantics(
       button: true,
       label: '${vehicle.name}, ${vehicle.status.label}',
@@ -26,24 +35,18 @@ class VehicleMarker extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: Container(
-            width: isSelected ? 48 : 38,
-            height: isSelected ? 48 : 38,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
-              color: vehicle.status.color,
+              color: _markerColor(vehicle.status),
               shape: BoxShape.circle,
               border: Border.all(
-                color: isSelected ? AppColors.brand500 : AppColors.surface,
+                color: isSelected ? AppColors.accent : AppColors.panel,
                 width: 3,
               ),
-              boxShadow: const [
-                BoxShadow(
-                    color: Color(0x400F172A),
-                    blurRadius: 8,
-                    offset: Offset(0, 2)),
-              ],
             ),
             child: Icon(vehicle.type.icon,
-                size: isSelected ? 22 : 18, color: AppColors.surface),
+                size: isSelected ? 24 : 20, color: AppColors.onAccent),
           ),
         ),
       ),

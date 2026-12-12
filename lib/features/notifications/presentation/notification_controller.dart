@@ -18,8 +18,9 @@ final unreadCountProvider = FutureProvider<int>(
 );
 
 class NotificationFilterController extends Notifier<bool> {
+  /// Layar dibuka pada tab Belum dibaca; Semua tinggal satu ketukan
   @override
-  bool build() => false;
+  bool build() => true;
 
   void setUnreadOnly(bool value) => state = value;
 }

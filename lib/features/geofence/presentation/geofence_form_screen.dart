@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/map_attribution.dart';
 import '../../../core/widgets/labeled_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -749,9 +750,7 @@ class _PickerMap extends StatelessWidget {
                 ),
             ],
           ),
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
-        ),
+        mapAttribution(),
       ],
     );
   }

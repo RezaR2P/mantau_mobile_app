@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/key_value_row.dart';
+import '../../../core/widgets/metric_text.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/status_dot.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../data/dashboard_repository.dart';
 import '../domain/dashboard_stats.dart';
@@ -41,7 +45,8 @@ class DashboardScreen extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(AppSpacing.xl),
         children: [
-          const Text('Gagal memuat ringkasan', textAlign: TextAlign.center),
+          const Text('Gagal memuat ringkasan',
+              textAlign: TextAlign.center, style: AppText.body),
           const SizedBox(height: AppSpacing.md),
           OutlinedButton(
             onPressed: () => ref.invalidate(dashboardStatsProvider),
@@ -63,8 +68,14 @@ class DashboardScreen extends ConsumerWidget {
   }
 }
 
+String _decimal(double value) => value.toStringAsFixed(1).replaceAll('.', ',');
+
 class _Content extends StatelessWidget {
-  const _Content({required this.stats, required this.name, required this.isStale});
+  const _Content({
+    required this.stats,
+    required this.name,
+    required this.isStale,
+  });
 
   final DashboardStats stats;
   final String? name;
@@ -72,77 +83,31 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       children: [
-        Text(name == null || name!.isEmpty ? 'Halo' : 'Halo, $name',
-            style: text.titleLarge),
+        Text(
+          name == null || name!.isEmpty ? 'Halo' : 'Halo, $name',
+          style: AppText.body,
+        ),
         if (isStale) ...[
-          const SizedBox(height: AppSpacing.sm),
-          const Text('Pembaruan gagal, data mungkin sudah lama'),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Pembaruan gagal, data mungkin sudah lama',
+            style: AppText.caption.copyWith(color: AppColors.idle),
+          ),
         ],
-        const SizedBox(height: AppSpacing.md),
-        _TotalCard(total: stats.totalVehicles),
-        const SizedBox(height: AppSpacing.md),
-        Row(
+        const SectionHeader('Armada'),
+        _FleetPanel(stats: stats),
+        const SectionHeader('Hari ini'),
+        GroupPanel(
           children: [
-            Expanded(
-              child: _StatTile(
-                label: 'Bergerak',
-                value: '${stats.activeVehicles}',
-                color: AppColors.statusMoving,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _StatTile(
-                label: 'Diam',
-                value: '${stats.idleVehicles}',
-                color: AppColors.statusIdle,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _StatTile(
-                label: 'Offline',
-                value: '${stats.offlineVehicles}',
-                color: AppColors.statusOffline,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _InfoRow(
-          icon: LucideIcons.route,
-          label: 'Jarak hari ini',
-          value: '${stats.distanceTodayKm.toStringAsFixed(1)} km',
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        _InfoRow(
-          icon: LucideIcons.radio,
-          label: 'Perangkat online',
-          value: '${stats.onlineDevices} dari ${stats.totalDevices}',
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () => context.go('/map'),
-                icon: const Icon(LucideIcons.map),
-                label: const Text('Buka peta'),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => context.go('/vehicles'),
-                icon: const Icon(LucideIcons.car),
-                label: const Text('Kendaraan'),
-              ),
+            KeyValueRow('Jarak tempuh', '${_decimal(stats.distanceTodayKm)} km'),
+            KeyValueRow(
+              'Perangkat online',
+              '${stats.onlineDevices} dari ${stats.totalDevices}',
             ),
           ],
         ),
@@ -151,101 +116,92 @@ class _Content extends StatelessWidget {
   }
 }
 
-class _TotalCard extends StatelessWidget {
-  const _TotalCard({required this.total});
+/// Total kendaraan, batang proporsi status, lalu rincian per status
+class _FleetPanel extends StatelessWidget {
+  const _FleetPanel({required this.stats});
 
-  final int total;
+  final DashboardStats stats;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.brand600,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
-      child: Row(
-        children: [
-          const Icon(LucideIcons.car, color: AppColors.surface, size: 32),
-          const SizedBox(width: AppSpacing.md),
-          Column(
+    final segments = [
+      (stats.activeVehicles, AppColors.moving),
+      (stats.idleVehicles, AppColors.idle),
+      (stats.offlineVehicles, AppColors.offline),
+    ].where((segment) => segment.$1 > 0).toList();
+
+    return GroupPanel(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$total',
-                  style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.surface)),
-              const Text('Total kendaraan',
-                  style: TextStyle(color: AppColors.surface)),
+              Text('Total kendaraan', style: AppText.label),
+              const SizedBox(height: AppSpacing.xs),
+              MetricText('${stats.totalVehicles}', large: true),
+              if (segments.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.md),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: SizedBox(
+                    height: 6,
+                    child: Row(
+                      children: [
+                        for (final (count, color) in segments)
+                          Expanded(
+                            flex: count,
+                            child: ColoredBox(color: color),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
-        ],
-      ),
+        ),
+        _StatusRow(
+          color: AppColors.moving,
+          label: 'Bergerak',
+          count: stats.activeVehicles,
+        ),
+        _StatusRow(
+          color: AppColors.idle,
+          label: 'Diam',
+          count: stats.idleVehicles,
+        ),
+        _StatusRow(
+          color: AppColors.offline,
+          label: 'Offline',
+          count: stats.offlineVehicles,
+        ),
+      ],
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile(
-      {required this.label, required this.value, required this.color});
+class _StatusRow extends StatelessWidget {
+  const _StatusRow({
+    required this.color,
+    required this.label,
+    required this.count,
+  });
 
-  final String label;
-  final String value;
   final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.md, horizontal: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.borderSoft),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(value, style: text.titleLarge),
-          Text(label, style: text.labelMedium),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
-
-  final IconData icon;
   final String label;
-  final String value;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.borderSoft),
-      ),
+    return Padding(
+      padding:
+          const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 13),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.brand500),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text(label, style: text.bodyMedium)),
-          Text(value, style: text.titleLarge?.copyWith(fontSize: 16)),
+          StatusDot(color: color, label: label),
+          const Spacer(),
+          MetricText('$count'),
         ],
       ),
     );
