@@ -133,7 +133,8 @@ class _GeofenceTile extends StatelessWidget {
                       style: text.titleLarge?.copyWith(fontSize: 16)),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    '${geofence.radiusMeters} m · ${geofence.type.label} · '
+                    '${geofence.isPolygon ? '${geofence.polygon.length} titik' : '${geofence.radiusMeters} m'}'
+                    ' · ${geofence.type.label} · '
                     '${geofence.vehicleIds.length} kendaraan',
                     style: text.labelMedium,
                   ),

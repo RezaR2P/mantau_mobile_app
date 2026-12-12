@@ -8,6 +8,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../geofence/domain/geofence.dart';
+import '../../geofence/presentation/geofence_layers.dart';
+import '../../geofence/presentation/geofence_list_screen.dart';
 import '../../map/presentation/vehicle_marker.dart';
 import '../data/vehicle_repository.dart';
 import '../domain/vehicle.dart';
@@ -31,12 +34,21 @@ class VehicleDetailScreen extends ConsumerWidget {
     final detail = ref.watch(provider);
     final vehicle = detail.value;
     final error = detail.error;
+    // Zona yang gagal dimuat tidak mengganggu halaman; peta tampil tanpa zona
+    final zones = [
+      for (final zone in ref.watch(geofenceListProvider).value ?? const <Geofence>[])
+        if (zone.vehicleIds.contains(vehicleId)) zone,
+    ];
     final isNotFound =
         error is DioException && error.response?.statusCode == 404;
 
     final Widget body;
     if (vehicle != null && !isNotFound) {
-      body = _Content(vehicle: vehicle, isStale: detail.hasError);
+      body = _Content(
+        vehicle: vehicle,
+        isStale: detail.hasError,
+        zones: zones,
+      );
     } else if (detail.hasError) {
       body = Center(
         child: Column(
@@ -66,10 +78,17 @@ class VehicleDetailScreen extends ConsumerWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.vehicle, required this.isStale});
+  const _Content({
+    required this.vehicle,
+    required this.isStale,
+    required this.zones,
+  });
 
   final Vehicle vehicle;
   final bool isStale;
+
+  /// Zona geofence yang berlaku untuk kendaraan ini
+  final List<Geofence> zones;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +115,7 @@ class _Content extends StatelessWidget {
                     color: AppColors.brand50,
                     child: Center(child: Text('Belum ada data lokasi')),
                   )
-                : _DetailMap(vehicle: vehicle),
+                : _DetailMap(vehicle: vehicle, zones: zones),
           ),
         ),
         const SizedBox(height: AppSpacing.md),
@@ -142,9 +161,10 @@ class _Content extends StatelessWidget {
 }
 
 class _DetailMap extends StatefulWidget {
-  const _DetailMap({required this.vehicle});
+  const _DetailMap({required this.vehicle, required this.zones});
 
   final Vehicle vehicle;
+  final List<Geofence> zones;
 
   @override
   State<_DetailMap> createState() => _DetailMapState();
@@ -198,6 +218,7 @@ class _DetailMapState extends State<_DetailMap> {
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'me.ezaa.mantau',
         ),
+        ...geofenceLayers(widget.zones),
         MarkerLayer(
           markers: [
             Marker(
