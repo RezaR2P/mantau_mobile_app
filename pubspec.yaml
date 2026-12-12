@@ -23,6 +23,7 @@ dependencies:
   lucide_icons_flutter: ^4.0.5
   # Ikon baru sesuai design-system.md.
   phosphoricons_flutter: ^1.1.1
+  mobile_scanner: ^7.5.1
 
 dev_dependencies:
   flutter_test:
