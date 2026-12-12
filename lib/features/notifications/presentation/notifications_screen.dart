@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/group_panel.dart';
 import '../../vehicles/presentation/vehicle_card.dart' show timeAgo;
 import '../domain/app_notification.dart';
 import 'notification_controller.dart';
 
 extension on NotificationType {
   IconData get icon => switch (this) {
-        NotificationType.geofenceEnter => LucideIcons.logIn,
-        NotificationType.geofenceExit => LucideIcons.logOut,
-        NotificationType.deviceOffline => LucideIcons.wifiOff,
-        NotificationType.other => LucideIcons.bell,
+        NotificationType.geofenceEnter => PhosphorIconsRegular.signIn,
+        NotificationType.geofenceExit => PhosphorIconsRegular.signOut,
+        NotificationType.deviceOffline => PhosphorIconsRegular.wifiSlash,
+        NotificationType.other => PhosphorIconsRegular.bell,
       };
 }
 
@@ -66,7 +68,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         actions: [
           IconButton(
             tooltip: 'Tandai semua dibaca',
-            icon: const Icon(LucideIcons.checkCheck),
+            icon: const Icon(PhosphorIconsRegular.checks),
             onPressed: unread > 0 ? _markAllRead : null,
           ),
         ],
@@ -74,23 +76,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-            child: Row(
-              children: [
-                for (final option in const [false, true])
-                  Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.sm),
-                    child: ChoiceChip(
-                      label: Text(option ? 'Belum dibaca' : 'Semua'),
-                      selected: unreadOnly == option,
-                      showCheckmark: false,
-                      onSelected: (_) => ref
-                          .read(notificationFilterProvider.notifier)
-                          .setUnreadOnly(option),
-                    ),
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.sm),
+            child: SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                showSelectedIcon: false,
+                segments: [
+                  const ButtonSegment(value: false, label: Text('Semua')),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(unread > 0
+                        ? 'Belum dibaca ($unread)'
+                        : 'Belum dibaca'),
                   ),
-              ],
+                ],
+                selected: {unreadOnly},
+                onSelectionChanged: (selection) => ref
+                    .read(notificationFilterProvider.notifier)
+                    .setUnreadOnly(selection.first),
+              ),
             ),
           ),
           Expanded(
@@ -124,92 +129,88 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       );
     }
 
-    return ListView.separated(
+    return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      itemCount: data.items.length + (data.hasMore ? 1 : 0),
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-      itemBuilder: (context, index) {
-        if (index < data.items.length) {
-          final item = data.items[index];
-          return _NotificationTile(item: item, onTap: () => _open(item));
-        }
-        if (data.isLoadingMore) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return OutlinedButton(
-          onPressed: () => ref.read(notificationListProvider.notifier).loadMore(),
-          child: Text(data.loadMoreFailed
-              ? 'Gagal memuat, coba lagi'
-              : 'Muat lebih banyak'),
-        );
-      },
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, 0, AppSpacing.md, AppSpacing.lg),
+      children: [
+        GroupPanel(
+          children: [
+            for (final item in data.items)
+              _NotificationRow(item: item, onTap: () => _open(item)),
+          ],
+        ),
+        if (data.hasMore) ...[
+          const SizedBox(height: AppSpacing.md),
+          if (data.isLoadingMore)
+            const Center(child: CircularProgressIndicator())
+          else
+            OutlinedButton(
+              onPressed: () =>
+                  ref.read(notificationListProvider.notifier).loadMore(),
+              child: Text(data.loadMoreFailed
+                  ? 'Gagal memuat, coba lagi'
+                  : 'Muat lebih banyak'),
+            ),
+        ],
+      ],
     );
   }
 }
 
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({required this.item, required this.onTap});
+/// Baris notifikasi. Belum dibaca: judul tebal dan titik aksen di kanan.
+class _NotificationRow extends StatelessWidget {
+  const _NotificationRow({required this.item, required this.onTap});
 
   final AppNotification item;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return Semantics(
       button: true,
-      child: GestureDetector(
+      child: InkWell(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: item.isRead ? AppColors.surface : AppColors.brand50,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-              color: item.isRead ? AppColors.borderSoft : AppColors.brand400,
-            ),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md, vertical: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: item.isRead ? AppColors.canvas : AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: Icon(
+                  item.type.icon,
+                  size: 22,
+                  color: item.isRead ? AppColors.ink3 : AppColors.ink2,
                 ),
-                child: Icon(item.type.icon, color: AppColors.brand500),
               ),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       item.title,
-                      style: text.titleLarge?.copyWith(
-                        fontSize: 15,
+                      style: AppText.bodyStrong.copyWith(
                         fontWeight:
                             item.isRead ? FontWeight.w500 : FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(item.message, style: text.bodyMedium),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(timeAgo(item.createdAt), style: text.labelMedium),
+                    const SizedBox(height: 2),
+                    Text(item.message, style: AppText.body),
+                    const SizedBox(height: 4),
+                    Text(timeAgo(item.createdAt), style: AppText.caption),
                   ],
                 ),
               ),
               if (!item.isRead)
                 Container(
-                  width: 10,
-                  height: 10,
-                  margin: const EdgeInsets.only(top: AppSpacing.xs),
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsets.only(top: 6, left: AppSpacing.sm),
                   decoration: const BoxDecoration(
-                    color: AppColors.brand500,
+                    color: AppColors.accent,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -234,7 +235,7 @@ class _Message extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Text(text, textAlign: TextAlign.center),
+        Text(text, textAlign: TextAlign.center, style: AppText.body),
         if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
       ],
     );

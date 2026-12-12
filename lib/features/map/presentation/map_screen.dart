@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/map_attribution.dart';
 import '../../geofence/domain/geofence.dart';
 import '../../geofence/presentation/geofence_layers.dart';
 import '../../geofence/presentation/geofence_list_screen.dart';
@@ -147,10 +148,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ),
               ],
             ),
-            const SimpleAttributionWidget(
-              source: Text('OpenStreetMap contributors'),
-              alignment: Alignment.bottomLeft,
-            ),
+            mapAttribution(alignment: Alignment.bottomLeft),
           ],
         ),
         Positioned(

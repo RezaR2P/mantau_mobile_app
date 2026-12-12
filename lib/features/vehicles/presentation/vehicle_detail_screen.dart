@@ -4,10 +4,16 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/map_attribution.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_list_row.dart';
+import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/key_value_row.dart';
+import '../../../core/widgets/metric_text.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../geofence/domain/geofence.dart';
 import '../../geofence/presentation/geofence_layers.dart';
 import '../../geofence/presentation/geofence_list_screen.dart';
@@ -99,61 +105,78 @@ class _Content extends StatelessWidget {
     final heading = isOnline ? location?.heading : null;
 
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.lg),
       children: [
         if (isStale) ...[
-          const Text('Pembaruan gagal, data mungkin sudah lama',
-              textAlign: TextAlign.center),
+          Text(
+            'Pembaruan gagal, data mungkin sudah lama',
+            textAlign: TextAlign.center,
+            style: AppText.caption.copyWith(color: AppColors.idle),
+          ),
           const SizedBox(height: AppSpacing.sm),
         ],
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: SizedBox(
-            height: 240,
-            child: location == null
-                ? const ColoredBox(
-                    color: AppColors.brand50,
-                    child: Center(child: Text('Belum ada data lokasi')),
-                  )
-                : _DetailMap(vehicle: vehicle, zones: zones),
+        Container(
+          height: 240,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.panel,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.line),
           ),
+          child: location == null
+              ? const Center(
+                  child: Text('Belum ada data lokasi', style: AppText.body),
+                )
+              : _DetailMap(vehicle: vehicle, zones: zones),
         ),
         const SizedBox(height: AppSpacing.md),
         VehicleCard(vehicle: vehicle),
         if (location != null) ...[
-          const SizedBox(height: AppSpacing.md),
-          Row(
+          const SectionHeader('Telemetri'),
+          GroupPanel(
             children: [
-              Expanded(
-                child: _Metric(
-                  icon: LucideIcons.gauge,
-                  label: 'Kecepatan',
-                  value: speed == null ? '-' : '${speed.round()} km/jam',
-                ),
+              KeyValueRow(
+                'Kecepatan',
+                '-',
+                valueWidget: speed == null
+                    ? const Text('-', style: AppText.metric)
+                    : MetricText('${speed.round()}', unit: 'km/j'),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: _Metric(
-                  icon: LucideIcons.navigation,
-                  label: 'Arah',
-                  value: heading == null ? '-' : headingLabel(heading),
-                ),
+              KeyValueRow('Arah', heading == null ? '-' : headingLabel(heading)),
+              KeyValueRow(
+                'Koordinat',
+                '${location.latitude.toStringAsFixed(5)}, '
+                    '${location.longitude.toStringAsFixed(5)}',
               ),
+              KeyValueRow('Diperbarui', timeAgo(location.updatedAt)),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
-          _Metric(
-            icon: LucideIcons.mapPin,
-            label: 'Koordinat',
-            value: '${location.latitude.toStringAsFixed(5)}, '
-                '${location.longitude.toStringAsFixed(5)}',
+        ],
+        if (zones.isNotEmpty) ...[
+          const SectionHeader('Zona geofence'),
+          GroupPanel(
+            children: [
+              for (final zone in zones)
+                AppListRow(
+                  title: zone.name,
+                  subtitle: zone.isActive
+                      ? zone.type.label
+                      : '${zone.type.label} · nonaktif',
+                  trailing: Text(
+                    zone.isPolygon
+                        ? '${zone.polygon.length} titik'
+                        : '${zone.radiusMeters} m',
+                    style: AppText.metric,
+                  ),
+                ),
+            ],
           ),
         ],
-        const SizedBox(height: AppSpacing.md),
-        OutlinedButton.icon(
+        const SizedBox(height: AppSpacing.lg),
+        OutlinedButton(
           onPressed: () => context.push('/vehicle/${vehicle.id}/history'),
-          icon: const Icon(LucideIcons.history),
-          label: const Text('Riwayat perjalanan'),
+          child: const Text('Riwayat perjalanan'),
         ),
       ],
     );
@@ -233,42 +256,8 @@ class _DetailMapState extends State<_DetailMap> {
             ),
           ],
         ),
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
-        ),
+        mapAttribution(),
       ],
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.icon, required this.label, required this.value});
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.borderSoft),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.brand500),
-          const SizedBox(height: AppSpacing.sm),
-          Text(value,
-              textAlign: TextAlign.center,
-              style: text.titleLarge?.copyWith(fontSize: 16)),
-          Text(label, style: text.labelMedium),
-        ],
-      ),
     );
   }
 }

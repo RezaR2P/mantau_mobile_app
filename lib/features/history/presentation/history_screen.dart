@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/widgets/map_attribution.dart';
 import '../data/history_repository.dart';
 import '../domain/trip.dart';
 import 'history_format.dart';
@@ -282,9 +283,7 @@ class _RouteMap extends StatelessWidget {
             ),
           ],
         ),
-        const SimpleAttributionWidget(
-          source: Text('OpenStreetMap contributors'),
-        ),
+        mapAttribution(),
       ],
     );
   }

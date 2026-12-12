@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_list_row.dart';
+import '../../../core/widgets/group_panel.dart';
 import '../data/geofence_repository.dart';
 import '../domain/geofence.dart';
 
@@ -13,24 +15,39 @@ final geofenceListProvider = FutureProvider.autoDispose<List<Geofence>>(
   retry: (_, _) => null,
 );
 
-class GeofenceListScreen extends ConsumerWidget {
+class GeofenceListScreen extends ConsumerStatefulWidget {
   const GeofenceListScreen({super.key});
 
-  Future<void> _toggle(
-      BuildContext context, WidgetRef ref, Geofence geofence, bool value) async {
+  @override
+  ConsumerState<GeofenceListScreen> createState() => _GeofenceListScreenState();
+}
+
+class _GeofenceListScreenState extends ConsumerState<GeofenceListScreen> {
+  /// Nilai saklar yang baru diminta dan belum dikonfirmasi server.
+  /// Saklar langsung berpindah; bila gagal, kembali ke nilai semula.
+  final Map<String, bool> _pending = {};
+
+  Future<void> _toggle(Geofence geofence, bool value) async {
+    setState(() => _pending[geofence.id] = value);
     try {
       await ref
           .read(geofenceRepositoryProvider)
           .update(geofence.copyWith(isActive: value));
       ref.invalidate(geofenceListProvider);
+      // Tunggu daftar baru supaya saklar tidak sempat berkedip ke nilai lama
+      await ref.read(geofenceListProvider.future);
     } on GeofenceFailure catch (e) {
-      if (!context.mounted) return;
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (_) {
+      // Gagal memuat ulang daftar; pesan error ditampilkan oleh daftar
+    } finally {
+      if (mounted) setState(() => _pending.remove(geofence.id));
     }
   }
 
-  Future<void> _refresh(WidgetRef ref) async {
+  Future<void> _refresh() async {
     try {
       ref.invalidate(geofenceListProvider);
       await ref.read(geofenceListProvider.future);
@@ -40,18 +57,20 @@ class GeofenceListScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final list = ref.watch(geofenceListProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Geofence')),
       floatingActionButton: FloatingActionButton.extended(
+        elevation: 0,
+        highlightElevation: 0,
         onPressed: () => context.push('/geofences/new'),
-        icon: const Icon(LucideIcons.plus),
+        icon: const Icon(PhosphorIconsRegular.plus),
         label: const Text('Tambah'),
       ),
       body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
+        onRefresh: _refresh,
         child: list.when(
           skipLoadingOnRefresh: true,
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -69,80 +88,34 @@ class GeofenceListScreen extends ConsumerWidget {
                     'dan dapatkan notifikasi saat kendaraan masuk atau keluar.',
               );
             }
-            return ListView.separated(
+            return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              // Ruang bawah agar item terakhir tidak tertutup tombol
+              // Ruang bawah agar baris terakhir tidak tertutup tombol
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) => _GeofenceTile(
-                geofence: items[index],
-                onTap: () => context.push('/geofences/${items[index].id}'),
-                onToggle: (value) => _toggle(context, ref, items[index], value),
-              ),
+                  AppSpacing.md, AppSpacing.xs, AppSpacing.md, 96),
+              children: [
+                GroupPanel(
+                  children: [
+                    for (final geofence in items)
+                      AppListRow(
+                        icon: geofence.isPolygon
+                            ? PhosphorIconsRegular.polygon
+                            : PhosphorIconsRegular.mapPin,
+                        title: geofence.name,
+                        subtitle: '${geofence.isPolygon ? '${geofence.polygon.length} titik' : '${geofence.radiusMeters} m'}'
+                            ' · ${geofence.type.label} · '
+                            '${geofence.vehicleIds.length} kendaraan',
+                        trailing: Switch(
+                          value: _pending[geofence.id] ?? geofence.isActive,
+                          onChanged: (value) => _toggle(geofence, value),
+                        ),
+                        onTap: () => context.push('/geofences/${geofence.id}'),
+                      ),
+                  ],
+                ),
+              ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _GeofenceTile extends StatelessWidget {
-  const _GeofenceTile({
-    required this.geofence,
-    required this.onTap,
-    required this.onToggle,
-  });
-
-  final Geofence geofence;
-  final VoidCallback onTap;
-  final ValueChanged<bool> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.borderSoft),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.brand50,
-                borderRadius: BorderRadius.circular(AppRadius.control),
-              ),
-              child: const Icon(LucideIcons.mapPin, color: AppColors.brand500),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(geofence.name,
-                      style: text.titleLarge?.copyWith(fontSize: 16)),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    '${geofence.isPolygon ? '${geofence.polygon.length} titik' : '${geofence.radiusMeters} m'}'
-                    ' · ${geofence.type.label} · '
-                    '${geofence.vehicleIds.length} kendaraan',
-                    style: text.labelMedium,
-                  ),
-                ],
-              ),
-            ),
-            Switch(value: geofence.isActive, onChanged: onToggle),
-          ],
         ),
       ),
     );
@@ -162,7 +135,7 @@ class _Message extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Text(text, textAlign: TextAlign.center),
+        Text(text, textAlign: TextAlign.center, style: AppText.body),
         if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
       ],
     );
