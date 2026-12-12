@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -11,7 +13,9 @@ import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../vehicles/presentation/all_vehicles_provider.dart';
 import '../../vehicles/presentation/vehicle_list_controller.dart';
 import '../data/device_repository.dart';
+import '../domain/claim_code.dart';
 import '../domain/device.dart';
+import 'claim_scanner_screen.dart';
 import 'device_list_screen.dart';
 
 class DeviceFormScreen extends ConsumerStatefulWidget {
@@ -36,6 +40,32 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
     _serial.dispose();
     _key.dispose();
     super.dispose();
+  }
+
+  /// Kamera hanya ada di HP; di desktop tombol pindai disembunyikan
+  bool get _canScan =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  Future<void> _scan() async {
+    final code = await Navigator.of(context).push<ClaimCode>(
+      MaterialPageRoute(builder: (_) => const ClaimScannerScreen()),
+    );
+    if (code == null || !mounted) return;
+
+    setState(() {
+      _serial.text = code.serial;
+      _key.text = code.key;
+      _hideKey = true;
+      _error = null;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Kode ${code.serial} terbaca. Pilih kendaraan lalu '
+            'pasang perangkat.'),
+      ),
+    );
   }
 
   Future<void> _save() async {
@@ -85,6 +115,21 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
+              if (_canScan) ...[
+                OutlinedButton.icon(
+                  onPressed: _isSaving ? null : _scan,
+                  icon: const Icon(PhosphorIconsRegular.qrCode),
+                  label: const Text('Pindai QR'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                  child: Text(
+                    'Atau isi manual di bawah ini.',
+                    textAlign: TextAlign.center,
+                    style: text.labelMedium,
+                  ),
+                ),
+              ],
               LabeledTextField(
                 label: 'Nomor seri',
                 hint: 'Contoh: MNT-001',
