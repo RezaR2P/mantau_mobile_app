@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
@@ -179,13 +179,13 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 decoration: const InputDecoration(
                   fillColor: Color(0xF2FFFFFF),
                   hintText: 'Cari nama atau plat',
-                  prefixIcon: Icon(LucideIcons.search),
+                  prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass),
                 ),
               ),
               if (notice != null) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Material(
-                  color: AppColors.surface,
+                  color: AppColors.panel,
                   borderRadius: BorderRadius.circular(AppRadius.control),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
@@ -204,26 +204,38 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               FloatingActionButton.small(
+                elevation: 0,
+                highlightElevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: const BorderSide(color: AppColors.line),
+                ),
                 heroTag: 'show-zones',
                 tooltip: _showZones ? 'Sembunyikan zona' : 'Tampilkan zona geofence',
                 backgroundColor:
-                    _showZones ? AppColors.accent : AppColors.surface,
+                    _showZones ? AppColors.accent : AppColors.panel,
                 foregroundColor:
-                    _showZones ? AppColors.onAccent : AppColors.brand500,
+                    _showZones ? AppColors.onAccent : AppColors.accent,
                 onPressed: () => setState(() => _showZones = !_showZones),
-                child: const Icon(LucideIcons.mapPin),
+                child: const Icon(PhosphorIconsRegular.mapPin),
               ),
               const SizedBox(height: AppSpacing.sm),
               FloatingActionButton.small(
+                elevation: 0,
+                highlightElevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.control),
+                  side: const BorderSide(color: AppColors.line),
+                ),
                 heroTag: 'show-all',
                 tooltip: 'Tampilkan semua kendaraan',
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.brand500,
+                backgroundColor: AppColors.panel,
+                foregroundColor: AppColors.accent,
                 onPressed: () {
                   setState(() => _selectedId = null);
                   _showAll(visible);
                 },
-                child: const Icon(LucideIcons.locateFixed),
+                child: const Icon(PhosphorIconsRegular.crosshair),
               ),
               if (selected != null) ...[
                 const SizedBox(height: AppSpacing.sm),
