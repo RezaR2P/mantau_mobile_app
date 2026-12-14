@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/app_list_row.dart';
+import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/status_dot.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../vehicles/domain/vehicle.dart';
 import '../../vehicles/presentation/all_vehicles_provider.dart';
@@ -58,8 +62,10 @@ class DeviceListScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Perangkat')),
       floatingActionButton: FloatingActionButton.extended(
+        elevation: 0,
+        highlightElevation: 0,
         onPressed: () => context.push('/devices/new'),
-        icon: const Icon(LucideIcons.plus),
+        icon: const Icon(PhosphorIconsRegular.plus),
         label: const Text('Tambah'),
       ),
       body: RefreshIndicator(
@@ -81,17 +87,23 @@ class DeviceListScreen extends ConsumerWidget {
                     'seri dan kunci perangkat untuk memasangnya ke kendaraan.',
               );
             }
-            return ListView.separated(
+            return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              // Ruang bawah agar item terakhir tidak tertutup tombol
+              // Ruang bawah agar baris terakhir tidak tertutup tombol
               padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-              itemCount: items.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
-              itemBuilder: (context, index) => _DeviceTile(
-                device: items[index],
-                onTap: () => _move(context, ref, items[index]),
-              ),
+                  AppSpacing.md, AppSpacing.xs, AppSpacing.md, 96),
+              children: [
+                GroupPanel(
+                  dividerIndent: AppSpacing.md + 22 + 14,
+                  children: [
+                    for (final device in items)
+                      _DeviceRow(
+                        device: device,
+                        onTap: () => _move(context, ref, device),
+                      ),
+                  ],
+                ),
+              ],
             );
           },
         ),
@@ -100,75 +112,36 @@ class DeviceListScreen extends ConsumerWidget {
   }
 }
 
-class _DeviceTile extends StatelessWidget {
-  const _DeviceTile({required this.device, required this.onTap});
+class _DeviceRow extends StatelessWidget {
+  const _DeviceRow({required this.device, required this.onTap});
 
   final Device device;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final color =
-        device.isOnline ? AppColors.statusMoving : AppColors.statusOffline;
     final lastSeen = device.lastSeenAt;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppColors.borderSoft),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.brand50,
-                borderRadius: BorderRadius.circular(AppRadius.control),
-              ),
-              child: const Icon(LucideIcons.radio, color: AppColors.brand500),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(device.serialNumber,
-                      style: text.titleLarge?.copyWith(fontSize: 16)),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text('${device.vehicleName} · ${device.vehiclePlate}',
-                      style: text.bodyMedium),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    lastSeen == null
-                        ? 'Belum pernah mengirim data'
-                        : 'Terakhir terlihat ${timeAgo(lastSeen)}',
-                    style: text.labelMedium,
-                  ),
-                ],
-              ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(device.isOnline ? 'Online' : 'Offline',
-                    style: text.labelMedium?.copyWith(color: color)),
-              ],
-            ),
-          ],
-        ),
+    return AppListRow(
+      icon: PhosphorIconsRegular.broadcast,
+      title: device.serialNumber,
+      subtitle: '${device.vehicleName} · ${device.vehiclePlate}',
+      trailing: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StatusDot(
+            color: device.isOnline ? AppColors.moving : AppColors.offline,
+            label: device.isOnline ? 'Online' : 'Offline',
+          ),
+          const SizedBox(height: 3),
+          Text(
+            lastSeen == null ? 'Belum mengirim data' : timeAgo(lastSeen),
+            style: AppText.caption,
+          ),
+        ],
       ),
+      onTap: onTap,
     );
   }
 }
@@ -191,8 +164,7 @@ class _VehiclePicker extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Pindahkan ${device.serialNumber} ke',
-                style: Theme.of(context).textTheme.titleLarge),
+            Text('Pindahkan ${device.serialNumber} ke', style: AppText.heading),
             const SizedBox(height: AppSpacing.sm),
             vehicles.when(
               loading: () => const Padding(
@@ -201,31 +173,33 @@ class _VehiclePicker extends ConsumerWidget {
               ),
               error: (_, _) => const Padding(
                 padding: EdgeInsets.all(AppSpacing.md),
-                child: Text('Gagal memuat kendaraan'),
+                child: Text('Gagal memuat kendaraan', style: AppText.body),
               ),
               data: (items) {
-                final free = items.where((Vehicle v) => v.deviceId == null);
+                final free =
+                    items.where((Vehicle v) => v.deviceId == null).toList();
                 if (free.isEmpty) {
                   return const Padding(
                     padding: EdgeInsets.all(AppSpacing.md),
                     child: Text(
                       'Semua kendaraan sudah memiliki perangkat. '
                       'Tambah kendaraan baru dari tab Kendaraan.',
+                      style: AppText.body,
                     ),
                   );
                 }
                 return Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
-                    children: [
-                      for (final vehicle in free)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(vehicle.name),
-                          subtitle: Text(vehicle.plateNumber),
-                          onTap: () => Navigator.pop(context, vehicle.id),
-                        ),
-                    ],
+                  child: SingleChildScrollView(
+                    child: GroupPanel(
+                      children: [
+                        for (final vehicle in free)
+                          AppListRow(
+                            title: vehicle.name,
+                            subtitle: vehicle.plateNumber,
+                            onTap: () => Navigator.pop(context, vehicle.id),
+                          ),
+                      ],
+                    ),
                   ),
                 );
               },
@@ -250,7 +224,7 @@ class _Message extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Text(text, textAlign: TextAlign.center),
+        Text(text, textAlign: TextAlign.center, style: AppText.body),
         if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
       ],
     );

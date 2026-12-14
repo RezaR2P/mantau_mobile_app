@@ -31,23 +31,4 @@ abstract final class AppColors {
         'alert' => alert,
         _ => offline,
       };
-
-  // ---- Alias lama: supaya layar yang belum di-restyle tetap terkompilasi.
-  // Hapus setelah semua layar memakai token baru (Fase 5).
-  static const brand700 = accentPressed;
-  static const brand600 = accentPressed;
-  static const brand500 = accent;
-  static const brand400 = accent;
-  static const brand50 = accentSoft;
-  static const canvas = paper;
-  static const surface = panel;
-  static const textHeading = ink;
-  static const textBody = ink2;
-  static const textMuted = ink3;
-  static const borderSoft = line;
-  static const borderStrong = lineStrong;
-  static const statusMoving = moving;
-  static const statusIdle = idle;
-  static const statusOffline = offline;
-  static const statusAlert = alert;
 }

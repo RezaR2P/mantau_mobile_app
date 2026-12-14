@@ -36,3 +36,6 @@ String formatDuration(int minutes) {
   final rest = minutes % 60;
   return rest == 0 ? '${minutes ~/ 60} j' : '${minutes ~/ 60} j $rest mnt';
 }
+
+/// Misalnya 12,3 (koma desimal, satu angka di belakang koma)
+String formatKm(double km) => km.toStringAsFixed(1).replaceAll('.', ',');

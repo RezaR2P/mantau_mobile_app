@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/metric_text.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/map_attribution.dart';
 import '../data/history_repository.dart';
 import '../domain/trip.dart';
@@ -128,52 +132,40 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: _Summary(
-                label: 'Jarak',
-                value: '${history.totalDistanceKm.toStringAsFixed(1)} km',
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _Summary(
-                label: 'Durasi',
-                value: formatDuration(history.totalDurationMinutes),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: _Summary(
-                label: 'Maks',
-                value: '${history.maxSpeedKmh.round()} km/jam',
-              ),
-            ),
+        _SummaryPanel(
+          items: [
+            ('Jarak', formatKm(history.totalDistanceKm), 'km'),
+            ('Durasi', formatDuration(history.totalDurationMinutes), null),
+            ('Kecepatan maks', '${history.maxSpeedKmh.round()}', 'km/j'),
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          child: SizedBox(
-            height: 260,
-            child: _RouteMap(
-              // Peta dibuat ulang agar kamera menyesuaikan perjalanan terpilih
-              key: ValueKey('${toApiDate(_date)}-${selected.id}'),
-              trips: history.trips,
-              selected: selected,
-            ),
+        Container(
+          height: 260,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.panel,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: _RouteMap(
+            // Peta dibuat ulang agar kamera menyesuaikan perjalanan terpilih
+            key: ValueKey('${toApiDate(_date)}-${selected.id}'),
+            trips: history.trips,
+            selected: selected,
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        for (final trip in history.trips) ...[
-          _TripTile(
-            trip: trip,
-            isSelected: trip.id == selected.id,
-            onTap: () => setState(() => _selectedTripId = trip.id),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-        ],
+        const SectionHeader('Perjalanan'),
+        GroupPanel(
+          children: [
+            for (final trip in history.trips)
+              _TripRow(
+                trip: trip,
+                isSelected: trip.id == selected.id,
+                onTap: () => setState(() => _selectedTripId = trip.id),
+              ),
+          ],
+        ),
       ],
     );
   }
@@ -200,19 +192,19 @@ class _DateBar extends StatelessWidget {
         children: [
           IconButton(
             tooltip: 'Hari sebelumnya',
-            icon: const Icon(LucideIcons.chevronLeft),
+            icon: const Icon(PhosphorIconsRegular.caretLeft),
             onPressed: onPrevious,
           ),
           Expanded(
             child: TextButton.icon(
               onPressed: onPick,
-              icon: const Icon(LucideIcons.calendar, size: 18),
+              icon: const Icon(PhosphorIconsRegular.calendarBlank, size: 18),
               label: Text(formatDate(date)),
             ),
           ),
           IconButton(
             tooltip: 'Hari berikutnya',
-            icon: const Icon(LucideIcons.chevronRight),
+            icon: const Icon(PhosphorIconsRegular.caretRight),
             onPressed: onNext,
           ),
         ],
@@ -258,12 +250,12 @@ class _RouteMap extends StatelessWidget {
                 Polyline(
                   points: _line(trip),
                   strokeWidth: 3,
-                  color: AppColors.brand400.withValues(alpha: 0.5),
+                  color: AppColors.accent.withValues(alpha: 0.35),
                 ),
             Polyline(
               points: line,
               strokeWidth: 5,
-              color: AppColors.brand600,
+              color: AppColors.accent,
             ),
           ],
         ),
@@ -273,13 +265,13 @@ class _RouteMap extends StatelessWidget {
               point: line.first,
               width: 22,
               height: 22,
-              child: const _EndPoint(color: AppColors.statusMoving),
+              child: const _EndPoint(color: AppColors.ink),
             ),
             Marker(
               point: line.last,
               width: 22,
               height: 22,
-              child: const _EndPoint(color: AppColors.statusAlert),
+              child: const _EndPoint(color: AppColors.accentPressed),
             ),
           ],
         ),
@@ -300,47 +292,57 @@ class _EndPoint extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.surface, width: 3),
-        boxShadow: const [
-          BoxShadow(color: Color(0x400F172A), blurRadius: 4),
-        ],
+        border: Border.all(color: AppColors.panel, width: 3),
       ),
     );
   }
 }
 
-class _Summary extends StatelessWidget {
-  const _Summary({required this.label, required this.value});
+/// Tiga angka ringkasan dalam satu panel, dipisah garis tegak tipis
+class _SummaryPanel extends StatelessWidget {
+  const _SummaryPanel({required this.items});
 
-  final String label;
-  final String value;
+  /// (label, nilai, satuan)
+  final List<(String, String, String?)> items;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return Container(
-      padding: const EdgeInsets.symmetric(
-          vertical: AppSpacing.md, horizontal: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.panel,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: AppColors.borderSoft),
+        border: Border.all(color: AppColors.line),
       ),
-      child: Column(
-        children: [
-          Text(value,
-              textAlign: TextAlign.center,
-              style: text.titleLarge?.copyWith(fontSize: 16)),
-          Text(label, style: text.labelMedium),
-        ],
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const VerticalDivider(width: 1, color: AppColors.line),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md, horizontal: AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(items[i].$1, style: AppText.label),
+                      const SizedBox(height: AppSpacing.xs),
+                      MetricText(items[i].$2, unit: items[i].$3),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _TripTile extends StatelessWidget {
-  const _TripTile({
+/// Satu perjalanan. Yang terpilih diberi garis aksen di kiri dan latar lembut.
+class _TripRow extends StatelessWidget {
+  const _TripRow({
     required this.trip,
     required this.isSelected,
     required this.onTap,
@@ -352,51 +354,59 @@ class _TripTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
     return Semantics(
       button: true,
       selected: isSelected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.brand50 : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-              color: isSelected ? AppColors.brand500 : AppColors.borderSoft,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${formatClock(trip.startTime)} - ${formatClock(trip.endTime)}',
-                      style: text.titleLarge?.copyWith(fontSize: 16),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Rata-rata ${trip.avgSpeedKmh.round()} km/jam · '
-                      'maks ${trip.maxSpeedKmh.round()} km/jam',
-                      style: text.labelMedium,
-                    ),
-                  ],
+      child: Material(
+        color: isSelected ? AppColors.accentSoft : AppColors.panel,
+        child: InkWell(
+          onTap: onTap,
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                Container(
+                  width: 3,
+                  color: isSelected ? AppColors.accent : Colors.transparent,
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('${trip.distanceKm.toStringAsFixed(1)} km',
-                      style: text.titleLarge?.copyWith(fontSize: 16)),
-                  Text(formatDuration(trip.durationMinutes),
-                      style: text.labelMedium),
-                ],
-              ),
-            ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md, vertical: 12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${formatClock(trip.startTime)} - '
+                                '${formatClock(trip.endTime)}',
+                                style: AppText.metric,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Rata-rata ${trip.avgSpeedKmh.round()} · '
+                                'maks ${trip.maxSpeedKmh.round()} km/j',
+                                style: AppText.caption,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            MetricText(formatKm(trip.distanceKm), unit: 'km'),
+                            const SizedBox(height: 2),
+                            Text(formatDuration(trip.durationMinutes),
+                                style: AppText.caption),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -417,7 +427,7 @@ class _Message extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xl),
       children: [
-        Text(text, textAlign: TextAlign.center),
+        Text(text, textAlign: TextAlign.center, style: AppText.body),
         if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
       ],
     );

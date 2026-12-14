@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -398,7 +398,7 @@ class _GeofenceFormState extends ConsumerState<_GeofenceForm> {
           if (_isEditing)
             IconButton(
               tooltip: 'Hapus',
-              icon: const Icon(LucideIcons.trash2),
+              icon: const Icon(PhosphorIconsRegular.trash),
               onPressed: _isSaving ? null : _delete,
             ),
         ],
@@ -467,7 +467,7 @@ class _GeofenceFormState extends ConsumerState<_GeofenceForm> {
                 child: Text(
                   note.text,
                   style: text.labelMedium?.copyWith(
-                    color: note.isProblem ? AppColors.statusAlert : null,
+                    color: note.isProblem ? AppColors.alert : null,
                   ),
                 ),
               ),
@@ -590,7 +590,7 @@ class _GeofenceFormState extends ConsumerState<_GeofenceForm> {
                 const SizedBox(height: AppSpacing.md),
                 Text(_error!,
                     style: text.bodyMedium
-                        ?.copyWith(color: AppColors.statusAlert)),
+                        ?.copyWith(color: AppColors.alert)),
               ],
               const SizedBox(height: AppSpacing.lg),
               PrimaryButton(

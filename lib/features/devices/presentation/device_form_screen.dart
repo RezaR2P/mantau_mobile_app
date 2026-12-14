@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -152,7 +151,7 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
                     : null,
                 suffixIcon: IconButton(
                   tooltip: _hideKey ? 'Tampilkan kunci' : 'Sembunyikan kunci',
-                  icon: Icon(_hideKey ? LucideIcons.eye : LucideIcons.eyeOff),
+                  icon: Icon(_hideKey ? PhosphorIconsRegular.eye : PhosphorIconsRegular.eyeSlash),
                   onPressed: () => setState(() => _hideKey = !_hideKey),
                 ),
               ),
@@ -225,12 +224,12 @@ class _DeviceFormScreenState extends ConsumerState<DeviceFormScreen> {
               if (_showVehicleError)
                 Text('Pilih kendaraan',
                     style: text.labelMedium
-                        ?.copyWith(color: AppColors.statusAlert)),
+                        ?.copyWith(color: AppColors.alert)),
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(_error!,
                     style: text.bodyMedium
-                        ?.copyWith(color: AppColors.statusAlert)),
+                        ?.copyWith(color: AppColors.alert)),
               ],
               const SizedBox(height: AppSpacing.lg),
               PrimaryButton(

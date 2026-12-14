@@ -130,7 +130,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Text(_error!,
                     style: text.bodyMedium
-                        ?.copyWith(color: AppColors.statusAlert)),
+                        ?.copyWith(color: AppColors.alert)),
               ],
               const SizedBox(height: AppSpacing.lg),
               PrimaryButton(
