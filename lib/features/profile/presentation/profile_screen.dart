@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -58,15 +57,6 @@ class ProfileScreen extends ConsumerWidget {
                 showChevron: true,
                 onTap: () => context.push('/devices'),
               ),
-              // Galeri komponen hanya untuk pengembangan
-              if (kDebugMode)
-                AppListRow(
-                  icon: PhosphorIconsRegular.paintBrush,
-                  title: 'Galeri desain',
-                  subtitle: 'Hanya tampil di mode debug',
-                  showChevron: true,
-                  onTap: () => context.push('/design'),
-                ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

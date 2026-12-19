@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/state_views.dart';
 import '../data/geofence_repository.dart';
 import '../domain/geofence.dart';
 
@@ -73,19 +75,20 @@ class _GeofenceListScreenState extends ConsumerState<GeofenceListScreen> {
         onRefresh: _refresh,
         child: list.when(
           skipLoadingOnRefresh: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => _Message(
-            text: 'Gagal memuat geofence',
-            action: OutlinedButton(
-              onPressed: () => ref.invalidate(geofenceListProvider),
-              child: const Text('Coba lagi'),
-            ),
+          loading: () => const PanelSkeleton(),
+          error: (_, _) => AppErrorView(
+            title: 'Gagal memuat geofence',
+            onRetry: () => ref.invalidate(geofenceListProvider),
           ),
           data: (items) {
             if (items.isEmpty) {
-              return const _Message(
-                text: 'Belum ada geofence.\nKetuk Tambah untuk membuat area '
-                    'dan dapatkan notifikasi saat kendaraan masuk atau keluar.',
+              return AppStateView(
+                icon: PhosphorIconsRegular.mapPin,
+                title: 'Belum ada geofence',
+                message: 'Buat area dan dapatkan notifikasi saat kendaraan '
+                    'masuk atau keluar.',
+                actionLabel: 'Tambah geofence',
+                onAction: () => context.push('/geofences/new'),
               );
             }
             return ListView(
@@ -122,22 +125,3 @@ class _GeofenceListScreenState extends ConsumerState<GeofenceListScreen> {
   }
 }
 
-/// Pesan yang tetap bisa ditarik untuk memuat ulang
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action});
-
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      children: [
-        Text(text, textAlign: TextAlign.center, style: AppText.body),
-        if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
-      ],
-    );
-  }
-}

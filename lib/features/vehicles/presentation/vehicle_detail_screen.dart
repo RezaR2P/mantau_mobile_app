@@ -5,15 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/map_attribution.dart';
+import '../../../core/widgets/map_tiles.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/group_panel.dart';
 import '../../../core/widgets/key_value_row.dart';
 import '../../../core/widgets/metric_text.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../../core/widgets/state_views.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../geofence/domain/geofence.dart';
 import '../../geofence/presentation/geofence_layers.dart';
 import '../../geofence/presentation/geofence_list_screen.dart';
@@ -56,24 +61,18 @@ class VehicleDetailScreen extends ConsumerWidget {
         zones: zones,
       );
     } else if (detail.hasError) {
-      body = Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(isNotFound
-                ? 'Kendaraan tidak ditemukan'
-                : 'Gagal memuat detail kendaraan'),
-            const SizedBox(height: AppSpacing.md),
-            if (!isNotFound)
-              TextButton(
-                onPressed: () => ref.invalidate(provider),
-                child: const Text('Coba lagi'),
-              ),
-          ],
-        ),
-      );
+      body = isNotFound
+          ? const AppStateView(
+              icon: PhosphorIconsRegular.carSimple,
+              title: 'Kendaraan tidak ditemukan',
+              message: 'Kendaraan ini mungkin sudah dihapus.',
+            )
+          : AppErrorView(
+              title: 'Gagal memuat detail kendaraan',
+              onRetry: () => ref.invalidate(provider),
+            );
     } else {
-      body = const Center(child: CircularProgressIndicator());
+      body = const PanelSkeleton(rows: 5);
     }
 
     return Scaffold(
@@ -125,8 +124,12 @@ class _Content extends StatelessWidget {
             border: Border.all(color: AppColors.line),
           ),
           child: location == null
-              ? const Center(
-                  child: Text('Belum ada data lokasi', style: AppText.body),
+              ? const AppStateView(
+                  icon: PhosphorIconsRegular.mapPin,
+                  title: 'Belum ada data lokasi',
+                  message: 'Posisi tampil setelah perangkat mengirim '
+                      'titik pertama.',
+                  scrollable: false,
                 )
               : _DetailMap(vehicle: vehicle, zones: zones),
         ),
@@ -237,17 +240,14 @@ class _DetailMapState extends State<_DetailMap> {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'me.ezaa.mantau',
-        ),
+        mantauTileLayer(),
         ...geofenceLayers(widget.zones),
         MarkerLayer(
           markers: [
             Marker(
               point: _point,
-              width: 56,
-              height: 56,
+              width: 110,
+              height: 92,
               child: VehicleMarker(
                 vehicle: widget.vehicle,
                 isSelected: true,

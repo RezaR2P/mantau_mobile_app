@@ -1,3 +1,5 @@
+
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +10,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/state_views.dart';
 import '../domain/vehicle.dart';
 import 'vehicle_card.dart';
 import 'vehicle_list_controller.dart';
@@ -114,13 +117,10 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
               onRefresh: _refresh,
               child: list.when(
                 skipLoadingOnRefresh: true,
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => _Message(
-                  text: 'Gagal memuat kendaraan',
-                  action: OutlinedButton(
-                    onPressed: () => ref.invalidate(vehicleListProvider),
-                    child: const Text('Coba lagi'),
-                  ),
+                loading: () => const PanelSkeleton(),
+                error: (_, _) => AppErrorView(
+                  title: 'Gagal memuat kendaraan',
+                  onRetry: () => ref.invalidate(vehicleListProvider),
                 ),
                 data: _buildList,
               ),
@@ -133,7 +133,13 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
 
   Widget _buildList(VehicleListState data) {
     if (data.vehicles.isEmpty) {
-      return const _Message(text: 'Tidak ada kendaraan yang sesuai');
+      return AppStateView(
+        icon: PhosphorIconsRegular.car,
+        title: 'Tidak ada kendaraan yang sesuai',
+        message: 'Ubah kata kunci atau filter, atau tambah kendaraan baru.',
+        actionLabel: 'Tambah kendaraan',
+        onAction: () => context.push('/add-vehicle'),
+      );
     }
 
     return ListView(
@@ -171,22 +177,3 @@ class _VehicleListScreenState extends ConsumerState<VehicleListScreen> {
   }
 }
 
-/// Pesan yang tetap bisa ditarik untuk memuat ulang
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action});
-
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      children: [
-        Text(text, textAlign: TextAlign.center, style: AppText.body),
-        if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
-      ],
-    );
-  }
-}

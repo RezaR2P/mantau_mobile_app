@@ -5,10 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../../../core/realtime/realtime_badge.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/map_attribution.dart';
+import '../../../core/widgets/map_tiles.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../geofence/domain/geofence.dart';
 import '../../geofence/presentation/geofence_layers.dart';
 import '../../geofence/presentation/geofence_list_screen.dart';
@@ -62,19 +66,10 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Peta'), actions: const [RealtimeBadge()]),
       body: ref.watch(liveMapProvider).when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Gagal memuat peta kendaraan'),
-                  const SizedBox(height: AppSpacing.md),
-                  TextButton(
-                    onPressed: () => ref.invalidate(liveMapProvider),
-                    child: const Text('Coba lagi'),
-                  ),
-                ],
-              ),
+            loading: () => const PanelSkeleton(rows: 5),
+            error: (_, _) => AppErrorView(
+              title: 'Gagal memuat peta kendaraan',
+              onRetry: () => ref.invalidate(liveMapProvider),
             ),
             data: _buildMap,
           ),
@@ -123,31 +118,20 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             },
           ),
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'me.ezaa.mantau',
-            ),
+            mantauTileLayer(),
             ...geofenceLayers(zones),
-            MarkerLayer(
-              markers: [
-                // Kendaraan terpilih digambar terakhir agar berada di atas
-                for (final vehicle in [
-                  ...visible.where((v) => v.id != selected?.id),
-                  ?selected,
-                ])
-                  Marker(
-                    key: ValueKey(vehicle.id),
-                    point: _toPoint(vehicle.location!),
-                    width: 56,
-                    height: 56,
-                    child: VehicleMarker(
-                      vehicle: vehicle,
-                      isSelected: vehicle.id == selected?.id,
-                      onTap: () => _select(vehicle),
-                    ),
-                  ),
-              ],
-            ),
+            // Kendaraan terpilih digambar terakhir agar berada di atas;
+            // posisi tiap penanda berinterpolasi antar pembaruan.
+            for (final vehicle in [
+              ...visible.where((v) => v.id != selected?.id),
+              ?selected,
+            ])
+              AnimatedVehicleMarkerLayer(
+                key: ValueKey(vehicle.id),
+                vehicle: vehicle,
+                isSelected: vehicle.id == selected?.id,
+                onTap: () => _select(vehicle),
+              ),
             mapAttribution(alignment: Alignment.bottomLeft),
           ],
         ),

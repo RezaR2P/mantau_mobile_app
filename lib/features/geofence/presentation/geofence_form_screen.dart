@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/map_attribution.dart';
+import '../../../core/widgets/map_tiles.dart';
 import '../../../core/widgets/labeled_text_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -675,10 +678,7 @@ class _PickerMap extends StatelessWidget {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'me.ezaa.mantau',
-        ),
+        mantauTileLayer(),
         if (!isPolygon && point != null && radius != null && radius > 0)
           CircleLayer(
             circles: [

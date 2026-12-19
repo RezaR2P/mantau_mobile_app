@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text.dart';
@@ -12,6 +14,8 @@ import '../../../core/widgets/group_panel.dart';
 import '../../../core/widgets/metric_text.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/map_attribution.dart';
+import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/map_tiles.dart';
 import '../data/history_repository.dart';
 import '../domain/trip.dart';
 import 'history_format.dart';
@@ -89,23 +93,14 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               child: RefreshIndicator(
                 onRefresh: _refresh,
                 child: history.when(
-                  loading: () => ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
-                      SizedBox(height: AppSpacing.xl),
-                      Center(child: CircularProgressIndicator()),
-                    ],
-                  ),
-                  error: (error, _) => _Message(
-                    text: error is DioException &&
+                  loading: () => const PanelSkeleton(),
+                  error: (error, _) => AppErrorView(
+                    title: error is DioException &&
                             error.response?.statusCode == 404
                         ? 'Kendaraan tidak ditemukan'
                         : 'Gagal memuat riwayat',
-                    action: OutlinedButton(
-                      onPressed: () =>
-                          ref.invalidate(tripHistoryProvider(_query)),
-                      child: const Text('Coba lagi'),
-                    ),
+                    onRetry: () =>
+                        ref.invalidate(tripHistoryProvider(_query)),
                   ),
                   data: _buildData,
                 ),
@@ -119,7 +114,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   Widget _buildData(TripHistory history) {
     if (history.trips.isEmpty) {
-      return const _Message(text: 'Tidak ada perjalanan pada tanggal ini');
+      return const AppStateView(
+        icon: PhosphorIconsRegular.mapTrifold,
+        title: 'Tidak ada perjalanan pada tanggal ini',
+        message: 'Pilih tanggal lain untuk melihat rute sebelumnya.',
+      );
     }
 
     // Perjalanan pertama dipilih sampai pengguna memilih yang lain
@@ -239,10 +238,7 @@ class _RouteMap extends StatelessWidget {
         ),
       ),
       children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'me.ezaa.mantau',
-        ),
+        mantauTileLayer(),
         PolylineLayer(
           polylines: [
             for (final trip in trips)
@@ -414,22 +410,3 @@ class _TripRow extends StatelessWidget {
   }
 }
 
-/// Pesan yang tetap bisa ditarik untuk memuat ulang
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action});
-
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      children: [
-        Text(text, textAlign: TextAlign.center, style: AppText.body),
-        if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
-      ],
-    );
-  }
-}

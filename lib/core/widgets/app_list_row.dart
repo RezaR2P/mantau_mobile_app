@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text.dart';
@@ -11,6 +13,7 @@ class AppListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.icon,
     this.trailing,
     this.showChevron = false,
@@ -19,6 +22,9 @@ class AppListRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Pengganti [subtitle] bila perlu widget (mis. lencana plat + waktu).
+  final Widget? subtitleWidget;
   final IconData? icon;
   final Widget? trailing;
   final bool showChevron;
@@ -48,7 +54,10 @@ class AppListRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.bodyStrong),
-                    if (subtitle != null) ...[
+                    if (subtitleWidget != null) ...[
+                      const SizedBox(height: 4),
+                      subtitleWidget!,
+                    ] else if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(subtitle!,
                           maxLines: 1,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text.dart';
@@ -20,7 +22,7 @@ class KeyValueRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(label, style: AppText.body.copyWith(color: AppColors.ink3)),
+          Text(label.toUpperCase(), style: AppText.sectionLabel),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Align(

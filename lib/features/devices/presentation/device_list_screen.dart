@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
+
+
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/group_panel.dart';
+import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/status_dot.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../vehicles/domain/vehicle.dart';
@@ -72,19 +75,20 @@ class DeviceListScreen extends ConsumerWidget {
         onRefresh: () => _refresh(ref),
         child: list.when(
           skipLoadingOnRefresh: true,
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => _Message(
-            text: 'Gagal memuat perangkat',
-            action: OutlinedButton(
-              onPressed: () => ref.invalidate(deviceListProvider),
-              child: const Text('Coba lagi'),
-            ),
+          loading: () => const PanelSkeleton(),
+          error: (_, _) => AppErrorView(
+            title: 'Gagal memuat perangkat',
+            onRetry: () => ref.invalidate(deviceListProvider),
           ),
           data: (items) {
             if (items.isEmpty) {
-              return const _Message(
-                text: 'Belum ada perangkat.\nKetuk Tambah, lalu masukkan nomor '
-                    'seri dan kunci perangkat untuk memasangnya ke kendaraan.',
+              return AppStateView(
+                icon: PhosphorIconsRegular.broadcast,
+                title: 'Belum ada perangkat',
+                message: 'Masukkan nomor seri dan kunci perangkat untuk '
+                    'memasangnya ke kendaraan.',
+                actionLabel: 'Tambah perangkat',
+                onAction: () => context.push('/devices/new'),
               );
             }
             return ListView(
@@ -211,22 +215,3 @@ class _VehiclePicker extends ConsumerWidget {
   }
 }
 
-/// Pesan yang tetap bisa ditarik untuk memuat ulang
-class _Message extends StatelessWidget {
-  const _Message({required this.text, this.action});
-
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      children: [
-        Text(text, textAlign: TextAlign.center, style: AppText.body),
-        if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
-      ],
-    );
-  }
-}

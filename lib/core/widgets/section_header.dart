@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+
+
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text.dart';
@@ -19,7 +21,7 @@ class SectionHeader extends StatelessWidget {
           AppSpacing.xs, AppSpacing.lg, AppSpacing.xs, AppSpacing.sm),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: AppText.label)),
+          Expanded(child: Text(title.toUpperCase(), style: AppText.sectionLabel)),
           if (action != null)
             GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -27,10 +29,9 @@ class SectionHeader extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Text(
-                  action!,
-                  style: AppText.label.copyWith(
+                  action!.toUpperCase(),
+                  style: AppText.sectionLabel.copyWith(
                     color: AppColors.accent,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

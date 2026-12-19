@@ -7,7 +7,6 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
-import '../../features/design/presentation/design_preview_screen.dart';
 import '../../features/devices/presentation/device_form_screen.dart';
 import '../../features/devices/presentation/device_list_screen.dart';
 import '../../features/geofence/presentation/geofence_form_screen.dart';
@@ -50,11 +49,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
-      if (kDebugMode)
-        GoRoute(
-          path: '/design',
-          builder: (_, _) => const DesignPreviewScreen(),
-        ),
       // Di luar shell agar tampil penuh tanpa navigasi bawah
       GoRoute(
         path: '/vehicle/:id',

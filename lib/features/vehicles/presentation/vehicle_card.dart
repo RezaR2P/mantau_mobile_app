@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+
+
 import '../../../core/widgets/app_list_row.dart';
 import '../../../core/widgets/group_panel.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/widgets/metric_text.dart';
+import '../../../core/widgets/plate_badge.dart';
 import '../domain/vehicle.dart';
 import 'status_pill.dart';
 import 'vehicle_type_icon.dart';
@@ -34,12 +38,22 @@ class VehicleRow extends StatelessWidget {
     return AppListRow(
       icon: vehicle.type.icon,
       title: vehicle.name,
-      subtitle: [
-        vehicle.plateNumber,
-        location == null
-            ? 'Belum ada data lokasi'
-            : timeAgo(location.updatedAt),
-      ].join(' · '),
+      subtitleWidget: Row(
+        children: [
+          PlateBadge(vehicle.plateNumber),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              location == null
+                  ? 'Belum ada data lokasi'
+                  : timeAgo(location.updatedAt),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.caption,
+            ),
+          ),
+        ],
+      ),
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
